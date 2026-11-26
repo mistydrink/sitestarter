@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Starter · editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo-mark" href="index.html" aria-label="Site Starter home"><span class="logo-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="hide-sm">Site Starter</span></a>
+  <label class="sr" for="site-pick">Your sites</label>
+  <select id="site-pick"></select>
+  <button class="btn small" id="new-site" type="button">+ New site</button>
+  <span class="spacer"></span>
+  <div class="seg hide-sm" role="group" aria-label="Preview size">
+    <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+  </div>
+  <button class="btn small" id="qr-btn" type="button">QR flyer <span class="pro">Pro</span></button>
+  <button class="btn small pri" id="export-btn" type="button">Export site</button>
+  <button class="plan-chip" id="plan-chip" type="button">Free</button>
+  <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<div class="tabs"><div class="seg" role="group" aria-label="View">
+  <button type="button" data-tab="edit" aria-pressed="true">Edit</button>
+  <button type="button" data-tab="preview" aria-pressed="false">Preview</button>
+</div></div>
+
+<div class="layout" id="layout">
+  <aside class="editor" id="editor" aria-label="Editor"></aside>
+  <section class="stage" aria-label="Live preview">
+    <div class="device" id="device"><iframe id="preview" title="Live preview of your website" sandbox="allow-scripts allow-same-origin"></iframe></div>
+  </section>
+  <aside class="rail" aria-label="Summary">
+    <div id="receipt-rail"></div>
+    <p class="help">Saved only in this browser. Nothing you type is sent to us. <a href="privacy.html">Privacy</a></p>
+    <div class="save-state" id="save-state" aria-live="polite">Saved</div>
+  </aside>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
