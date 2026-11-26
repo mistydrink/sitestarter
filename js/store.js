@@ -1,0 +1,99 @@
+/* Site Starter: data store.
+   Everything lives in this browser's localStorage. Nothing is sent to a server. */
+(function () {
+  const KEY = 'site-starter:v1';
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  const BLOCKS = [
+    { id: 'header',   name: 'Header',        pro: false, fixed: true,  desc: 'Your name, what you do and where.' },
+    { id: 'call',     name: 'Call button',   pro: false, fixed: true,  desc: 'Always on, so customers can always reach you.' },
+    { id: 'services', name: 'Price list',    pro: false, desc: 'What you offer and what it costs.' },
+    { id: 'hours',    name: 'Hours',         pro: false, desc: 'Shows "Open now" automatically.' },
+    { id: 'about',    name: 'About',         pro: false, desc: 'A few lines about you.' },
+    { id: 'map',      name: 'Map',           pro: false, desc: 'Your address with a directions link.' },
+    { id: 'reviews',  name: 'Reviews',       pro: true,  desc: 'Real reviews from real customers.' },
+    { id: 'gallery',  name: 'Photo gallery', pro: true,  desc: 'Show off your work.' },
+    { id: 'booking',  name: 'Booking button',pro: true,  desc: 'Link to your booking page.' },
+    { id: 'faq',      name: 'FAQ',           pro: true,  desc: 'Answer the questions you get every day.' },
+  ];
+
+  const THEMES = {
+    coral:  { name: 'Coral',  bg: '#F3F4F6', card: '#FFFFFF', ink: '#121417', muted: '#4B5160', accent: '#FF5A36', onAccent: '#121417', dark: '#121417', onDark: '#FFFFFF' },
+    ocean:  { name: 'Ocean',  bg: '#EFF4FB', card: '#FFFFFF', ink: '#0F172A', muted: '#475569', accent: '#2563EB', onAccent: '#FFFFFF', dark: '#0F172A', onDark: '#FFFFFF' },
+    forest: { name: 'Forest', bg: '#F0F5F1', card: '#FFFFFF', ink: '#12241A', muted: '#45584C', accent: '#15803D', onAccent: '#FFFFFF', dark: '#12241A', onDark: '#FFFFFF' },
+    berry:  { name: 'Berry',  bg: '#FBF1F5', card: '#FFFFFF', ink: '#24101A', muted: '#5E4652', accent: '#BE185D', onAccent: '#FFFFFF', dark: '#24101A', onDark: '#FFFFFF' },
+    night:  { name: 'Night',  bg: '#0F1115', card: '#1A1D24', ink: '#F2F4F7', muted: '#AEB4C0', accent: '#FFC857', onAccent: '#121417', dark: '#000000', onDark: '#FFFFFF' },
+  };
+
+  const FONTS = {
+    modern:  { name: 'Modern',  head: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', body: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+    classic: { name: 'Classic', head: 'Georgia, "Times New Roman", serif', body: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
+    rounded: { name: 'Rounded', head: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif', body: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif' },
+  };
+
+  const PRESETS = {
+    barber:     { services: [['Haircut', '$25'], ['Beard trim', '$15'], ['Hot towel shave', '$30']], about: 'Classic cuts and clean fades in a friendly neighborhood shop.', faq: [['Do I need an appointment?', 'Walk-ins are welcome, but booking means no wait.']] },
+    bakery:     { services: [['Sourdough loaf', '$7'], ['Croissant', '$3.50'], ['Custom cake', 'from $45']], about: 'Fresh bread and pastries baked every morning.', faq: [['Do you take custom orders?', 'Yes, with 48 hours notice.']] },
+    plumber:    { services: [['Leak repair', 'from $90'], ['Drain cleaning', 'from $120'], ['Water heater install', 'Call for a quote']], about: 'Licensed, local and on time.', faq: [['Do you do emergencies?', 'Yes. Call us any time.']] },
+    laundromat: { services: [['Wash and fold, per lb', '$1.75'], ['Comforter', '$18'], ['Dry cleaning', 'from $6']], about: 'Clean machines, free Wi-Fi and same-day wash and fold.', faq: [['Is there parking?', 'Yes, free parking out front.']] },
+    other:      { services: [['Your first service', '$0']], about: '', faq: [] },
+  };
+
+  const uid = () => Math.random().toString(36).slice(2, 10);
+
+  function newSite(preset = 'other') {
+    const p = PRESETS[preset] || PRESETS.other;
+    return {
+      id: uid(), created: Date.now(),
+      name: '', type: '', tagline: '', phone: '', email: '', address: '', siteUrl: '', logo: '',
+      preset,
+      theme: 'coral', font: 'modern',
+      blocks: BLOCKS.map(b => ({ id: b.id, on: !b.pro })),
+      services: p.services.map(([name, price]) => ({ name, price })),
+      hours: DAYS.map((d, i) => ({ day: d, closed: i === 6, open: '09:00', close: '17:00' })),
+      about: p.about,
+      reviews: [], reviewsReal: false,
+      gallery: [],
+      bookingUrl: '',
+      faq: p.faq.map(([q, a]) => ({ q, a })),
+    };
+  }
+
+  function blank() { return { v: 1, plan: 'free', sites: [], currentId: null }; }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return blank();
+      const s = JSON.parse(raw);
+      if (!s || !Array.isArray(s.sites)) return blank();
+      return s;
+    } catch (e) { return blank(); }
+  }
+
+  let state = load();
+  let saveError = null;
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); saveError = null; return true; }
+    catch (e) { saveError = e; return false; }
+  }
+
+  function current() { return state.sites.find(s => s.id === state.currentId) || null; }
+
+  // Wipes everything this app stored, uploads included. Nothing else holds a copy.
+  function deleteEverything() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = blank();
+  }
+
+  window.SS = {
+    KEY, DAYS, BLOCKS, THEMES, FONTS, PRESETS,
+    get state() { return state; },
+    get saveError() { return saveError; },
+    newSite, save, current, deleteEverything, uid,
+    blockInfo: id => BLOCKS.find(b => b.id === id),
+    // Where "Made with Site Starter" links to. Change this once the site is live.
+    HOME_URL: 'https://mistydrink.github.io/sitestarter/',
+  };
+})();

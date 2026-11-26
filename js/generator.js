@@ -1,0 +1,160 @@
+/* Site Starter: turns a site's data into one standalone HTML page.
+   Every piece of user text is escaped, and only http(s) links are allowed. */
+(function () {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = u => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+  const telHref = p => { const d = String(p || '').replace(/[^\d+]/g, ''); return d.length >= 7 ? 'tel:' + d : ''; };
+  const isImg = d => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(d || ''));
+  const t12 = hhmm => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; const h12 = ((h + 11) % 12) + 1; return m ? `${h12}:${String(m).padStart(2, '0')}${ap}` : `${h12}${ap}`; };
+
+  function css(t, f) {
+    return `
+:root{--bg:${t.bg};--card:${t.card};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--on-accent:${t.onAccent};--dark:${t.dark};--on-dark:${t.onDark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ${f.body};-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:${f.head};line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 110px}
+.hero{background:var(--dark);color:var(--on-dark);border-radius:28px;padding:clamp(28px,6vw,56px);display:grid;gap:12px}
+.hero img.logo{width:72px;height:72px;object-fit:cover;border-radius:18px;background:#fff}
+.hero h1{font-size:clamp(34px,7vw,60px);letter-spacing:-.02em}
+.hero p{margin:0;font-size:18px;opacity:.88}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.tile{background:var(--card);border-radius:24px;padding:24px;position:relative}
+.tile.wide{grid-column:1/-1}
+.tile h2{font-size:22px;margin-bottom:12px}
+.label{font-size:13px;font-weight:600;color:var(--muted);text-transform:none;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.row:last-child{border-bottom:0}
+.row b{white-space:nowrap}
+.today{font-weight:700}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#12805C}
+.dot.closed{background:#B42318}
+.review{margin:0 0 14px}
+.review p{margin:4px 0 0}
+.stars{color:var(--accent);letter-spacing:2px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+details{border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+.callbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;display:flex;justify-content:center;align-items:center;gap:10px;min-height:56px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(min-width:900px){.callbar{left:auto;right:24px;bottom:24px;padding:0 28px}}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.pro-preview{outline:3px dashed var(--accent);outline-offset:-3px}
+.pro-preview::after{content:"PRO preview";position:absolute;top:12px;right:12px;font:700 11px/1 system-ui,sans-serif;background:var(--accent);color:var(--on-accent);padding:5px 8px;border-radius:999px}
+.empty{color:var(--muted);font-style:italic}`;
+  }
+
+  const PHONE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+
+  function blockHtml(id, s, preview) {
+    const name = s.name || 'Your business';
+    switch (id) {
+      case 'services': {
+        const items = s.services.filter(x => x.name || x.price);
+        if (!items.length) return preview ? `<section class="tile"><h2>Prices</h2><p class="empty">Add your services in the editor.</p></section>` : '';
+        return `<section class="tile"><h2>Prices</h2>${items.map(x => `<div class="row"><span>${esc(x.name)}</span><b>${esc(x.price)}</b></div>`).join('')}</section>`;
+      }
+      case 'hours': {
+        const rows = s.hours.map((h, i) => `<div class="row" data-day="${i}"><span>${esc(h.day)}</span><b>${h.closed ? 'Closed' : `${esc(t12(h.open))} – ${esc(t12(h.close))}`}</b></div>`).join('');
+        return `<section class="tile"><h2>Hours</h2><div class="status" id="ss-status" hidden><span class="dot"></span><span></span></div>${rows}</section>`;
+      }
+      case 'about':
+        if (!s.about) return preview ? `<section class="tile"><h2>About</h2><p class="empty">Write a few lines about your business.</p></section>` : '';
+        return `<section class="tile"><h2>About ${esc(name)}</h2><p style="margin:0;white-space:pre-line">${esc(s.about)}</p></section>`;
+      case 'map': {
+        if (!s.address) return preview ? `<section class="tile"><h2>Find us</h2><p class="empty">Add your address in the editor.</p></section>` : '';
+        const q = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.address);
+        return `<section class="tile"><h2>Find us</h2><p style="margin:0 0 14px">${esc(s.address)}</p><a class="btn" href="${esc(q)}" target="_blank" rel="noopener">Get directions</a><p class="note">Opens Google Maps.</p></section>`;
+      }
+      case 'reviews': {
+        const list = s.reviews.filter(r => r.text);
+        if (!s.reviewsReal || !list.length) return preview ? `<section class="tile"><h2>Reviews</h2><p class="empty">Add real reviews from real customers and confirm they're genuine to show this block.</p></section>` : '';
+        return `<section class="tile"><h2>What customers say</h2>${list.map(r => { const n = Math.max(1, Math.min(5, Number(r.stars) || 5)); return `<div class="review"><span class="stars" aria-label="${n} out of 5 stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span><p>“${esc(r.text)}”</p><b>${esc(r.name || 'A customer')}</b></div>`; }).join('')}<p class="note">Reviews shared by ${esc(name)} with their customers' permission.</p></section>`;
+      }
+      case 'gallery': {
+        const imgs = s.gallery.filter(isImg);
+        if (!imgs.length) return preview ? `<section class="tile wide"><h2>Photos</h2><p class="empty">Upload photos of your work in the editor.</p></section>` : '';
+        return `<section class="tile wide"><h2>Photos</h2><div class="photos">${imgs.map((d, i) => `<img src="${d}" alt="${esc(name)} photo ${i + 1}" loading="lazy">`).join('')}</div></section>`;
+      }
+      case 'booking': {
+        const u = safeUrl(s.bookingUrl);
+        if (!u) return preview ? `<section class="tile"><h2>Book online</h2><p class="empty">Paste your booking link (starting with https://) in the editor.</p></section>` : '';
+        return `<section class="tile"><h2>Book online</h2><p style="margin:0 0 14px">Pick a time that works for you.</p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Book now</a></section>`;
+      }
+      case 'faq': {
+        const list = s.faq.filter(x => x.q);
+        if (!list.length) return preview ? `<section class="tile"><h2>FAQ</h2><p class="empty">Add the questions customers ask you most.</p></section>` : '';
+        return `<section class="tile"><h2>Questions</h2>${list.map(x => `<details><summary>${esc(x.q)}</summary><p style="margin:6px 0 0">${esc(x.a)}</p></details>`).join('')}</section>`;
+      }
+      default: return '';
+    }
+  }
+
+  /* opts.premium: Pro blocks allowed, no badge.
+     opts.preview: show empty-state hints, and Pro blocks with a "PRO preview" mark if not premium. */
+  function render(s, opts = {}) {
+    const t = SS.THEMES[s.theme] || SS.THEMES.coral;
+    const f = SS.FONTS[s.font] || SS.FONTS.modern;
+    const name = s.name || (opts.preview ? 'Your business name' : 'Our business');
+    const tel = telHref(s.phone);
+    const sub = [s.type, s.address].filter(Boolean).map(esc).join(' · ');
+    let body = '';
+    for (const b of s.blocks) {
+      if (!b.on || b.id === 'header' || b.id === 'call') continue;
+      const info = SS.blockInfo(b.id);
+      if (info.pro && !opts.premium && !opts.preview) continue;
+      let h = blockHtml(b.id, s, opts.preview);
+      if (h && info.pro && !opts.premium) h = h.replace('<section class="tile', '<section class="pro-preview tile');
+      body += h;
+    }
+    const logo = isImg(s.logo) ? `<img class="logo" src="${s.logo}" alt="${esc(name)} logo">` : '';
+    const call = tel
+      ? `<a class="callbar" href="${tel}">${PHONE_ICON}Call ${esc(s.phone)}</a>`
+      : s.email ? `<a class="callbar" href="mailto:${esc(s.email)}">Email us</a>`
+      : opts.preview ? `<span class="callbar" style="opacity:.6">Add a phone number</span>` : '';
+    const hoursJson = JSON.stringify(s.hours.map(h => ({ c: !!h.closed, o: h.open, e: h.close }))).replace(/</g, '\\u003c');
+    const year = new Date().getFullYear();
+    const badge = opts.premium ? '' : `<span>Made with <a href="${esc(SS.HOME_URL)}" target="_blank" rel="noopener">Site Starter</a></span>`;
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(name)}${s.type ? ' · ' + esc(s.type) : ''}</title>
+<meta name="description" content="${esc(s.tagline || s.type || name)}">
+<style>${css(t, f)}</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+${logo}
+<h1>${esc(name)}</h1>
+${s.tagline ? `<p>${esc(s.tagline)}</p>` : opts.preview ? '<p style="opacity:.6">Add a short tagline</p>' : ''}
+${sub ? `<p style="font-size:15px;opacity:.75">${sub}</p>` : ''}
+${tel ? `<a class="btn" href="${tel}">${PHONE_ICON}Call now</a>` : ''}
+</header>
+<div class="grid">
+${body}
+</div>
+</main>
+<footer><span>© ${year} ${esc(name)}</span>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}<span>This site uses no cookies or tracking.</span>${badge}</footer>
+${call}
+<script>
+(function(){var H=${hoursJson};var el=document.getElementById('ss-status');if(!el)return;
+var now=new Date(),d=(now.getDay()+6)%7,h=H[d],m=now.getHours()*60+now.getMinutes();
+function mins(x){var p=String(x||'0:0').split(':');return (+p[0])*60+(+p[1]||0);}
+var open=h&&!h.c&&m>=mins(h.o)&&m<mins(h.e);
+el.hidden=false;el.lastChild.textContent=open?'Open now':'Closed now';if(!open)el.firstChild.className='dot closed';
+var row=document.querySelector('[data-day="'+d+'"]');if(row)row.className+=' today';})();
+</script>
+</body>
+</html>`;
+  }
+
+  window.SSGen = { render, esc, safeUrl, telHref };
+})();
