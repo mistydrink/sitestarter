@@ -23,6 +23,7 @@
     forest: { name: 'Forest', bg: '#F0F5F1', card: '#FFFFFF', ink: '#12241A', muted: '#45584C', accent: '#15803D', onAccent: '#FFFFFF', dark: '#12241A', onDark: '#FFFFFF' },
     berry:  { name: 'Berry',  bg: '#FBF1F5', card: '#FFFFFF', ink: '#24101A', muted: '#5E4652', accent: '#BE185D', onAccent: '#FFFFFF', dark: '#24101A', onDark: '#FFFFFF' },
     night:  { name: 'Night',  bg: '#0F1115', card: '#1A1D24', ink: '#F2F4F7', muted: '#AEB4C0', accent: '#FFC857', onAccent: '#121417', dark: '#000000', onDark: '#FFFFFF' },
+    clear:  { name: 'Clear',  bg: '#F4F6F8', card: '#FFFFFF', ink: '#111827', muted: '#4B5563', accent: '#005A8F', onAccent: '#FFFFFF', dark: '#111827', onDark: '#FFFFFF' },
   };
 
   const FONTS = {
@@ -32,11 +33,11 @@
   };
 
   const PRESETS = {
-    barber:     { services: [['Haircut', '$25'], ['Beard trim', '$15'], ['Hot towel shave', '$30']], about: 'Classic cuts and clean fades in a friendly neighborhood shop.', faq: [['Do I need an appointment?', 'Walk-ins are welcome, but booking means no wait.']] },
-    bakery:     { services: [['Sourdough loaf', '$7'], ['Croissant', '$3.50'], ['Custom cake', 'from $45']], about: 'Fresh bread and pastries baked every morning.', faq: [['Do you take custom orders?', 'Yes, with 48 hours notice.']] },
-    plumber:    { services: [['Leak repair', 'from $90'], ['Drain cleaning', 'from $120'], ['Water heater install', 'Call for a quote']], about: 'Licensed, local and on time.', faq: [['Do you do emergencies?', 'Yes. Call us any time.']] },
-    laundromat: { services: [['Wash and fold, per lb', '$1.75'], ['Comforter', '$18'], ['Dry cleaning', 'from $6']], about: 'Clean machines, free Wi-Fi and same-day wash and fold.', faq: [['Is there parking?', 'Yes, free parking out front.']] },
-    other:      { services: [['Your first service', '$0']], about: '', faq: [] },
+    barber:     { tagline: 'Fresh fades on Main Street', services: [['Haircut', '$25'], ['Beard trim', '$15'], ['Hot towel shave', '$30']], about: 'Classic cuts and clean fades in a friendly neighborhood shop.', faq: [['Do I need an appointment?', 'Walk-ins are welcome, but booking means no wait.']] },
+    bakery:     { tagline: 'Warm bread every morning on Oak Street', services: [['Sourdough loaf', '$7'], ['Croissant', '$3.50'], ['Custom cake', 'from $45']], about: 'Fresh bread and pastries baked every morning.', faq: [['Do you take custom orders?', 'Yes, with 48 hours notice.']] },
+    plumber:    { tagline: 'Leaks fixed fast, all over town', services: [['Leak repair', 'from $90'], ['Drain cleaning', 'from $120'], ['Water heater install', 'Call for a quote']], about: 'Licensed, local and on time.', faq: [['Do you do emergencies?', 'Yes. Call us any time.']] },
+    laundromat: { tagline: 'Wash, dry and fold on Elm Street', services: [['Wash and fold, per lb', '$1.75'], ['Comforter', '$18'], ['Dry cleaning', 'from $6']], about: 'Clean machines, free Wi-Fi and same-day wash and fold.', faq: [['Is there parking?', 'Yes, free parking out front.']] },
+    other:      { tagline: 'One line about what you do', services: [['Your first service', '$0']], about: '', faq: [] },
   };
 
   const uid = () => Math.random().toString(36).slice(2, 10);

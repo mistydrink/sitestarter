@@ -15,35 +15,25 @@
     while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
     setTimeout(() => t.remove(), 4000);
   }
-  function dialog(html, buttons = [['Close']]) {
-    const back = document.activeElement;
-    const s = document.createElement('div'); s.className = 'scrim';
-    s.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}<div class="row-btns"></div></div>`;
-    const close = () => { s.remove(); document.removeEventListener('keydown', onKey); back && back.focus && back.focus(); };
-    const onKey = e => { if (e.key === 'Escape') close(); };
-    buttons.forEach(([label, fn, cls]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ' + (cls || ''); b.textContent = label;
-      b.onclick = () => { if (fn && fn(close) === false) return; close(); };
-      $('.row-btns', s).append(b);
-    });
-    s.addEventListener('click', e => { if (e.target === s) close(); });
-    document.addEventListener('keydown', onKey);
-    document.body.append(s);
-    ($('input,textarea,select', s) || $('.row-btns button:last-child', s)).focus();
-    return { el: s, close };
-  }
+  const dialog = SSA11y.dialog;
   function confirmBox(title, text, yesLabel, onYes, danger) {
     dialog(`<h2>${esc(title)}</h2><p>${esc(text)}</p>`, [['Keep it'], [yesLabel, onYes, danger ? 'danger' : 'dark']]);
   }
 
   /* ---------- saving + preview ---------- */
-  let saveTimer, previewTimer;
+  let saveTimer, previewTimer, saveText = '';
+  function setSaveState(text) {
+    if (saveText === text) return;
+    saveText = text;
+    $('#save-state').textContent = text;
+    $$('.save-line').forEach(x => { x.textContent = text; });
+  }
   function commit(structural) {
-    $('#save-state').textContent = 'Saving…';
+    setSaveState('Saving…');
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       const ok = SS.save();
-      $('#save-state').textContent = ok ? 'Saved in this browser' : 'Not saved: browser storage is full';
+      setSaveState(ok ? 'Saved in this browser' : 'Not saved: browser storage is full');
       if (!ok) toast('Storage is full. Remove a photo or two so your work can save.');
     }, 300);
     if (structural) renderEditor();
@@ -56,7 +46,7 @@
     try { scrollY = frame.contentWindow.scrollY || 0; } catch (e) { scrollY = 0; }
     frame.onload = () => { try { frame.contentWindow.scrollTo(0, scrollY); } catch (e) {} };
     frame.srcdoc = s ? SSGen.render(s, { premium: isPremium(), preview: true })
-      : '<body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#6A7080;margin:0">Pick a business type to start.</body>';
+      : '<body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#5A6070;margin:0">Pick a business type to start.</body>';
   }
 
   /* ---------- top bar ---------- */
@@ -71,7 +61,7 @@
 
   /* ---------- receipt ---------- */
   function receiptHtml(s) {
-    if (!s) return '';
+    if (!s) return `<p class="help save-line">${esc(saveText)}</p>`;
     const prem = isPremium();
     let proPreview = false;
     const lines = s.blocks.filter(b => b.on).map(b => {
@@ -81,14 +71,14 @@
       return `<div class="line"><span>${esc(info.name.toLowerCase())}</span><span class="dots"></span><span style="${v === 'PRO' ? 'color:var(--accent-text);font-weight:700' : ''}">${v}</span></div>`;
     }).join('');
     return `<div class="receipt"><div class="paper">
-      <div style="text-align:center;font-weight:700">YOUR SITE · #${esc(s.id.slice(0, 4).toUpperCase())}</div>
+      <div style="text-align:center;font-weight:700">YOUR SITE #${esc(s.id.slice(0, 4).toUpperCase())}</div>
       <div style="text-align:center;color:var(--subtle)">${esc(s.name || 'untitled')}</div>
       <div class="dash"></div>${lines}<div class="dash"></div>
       <div class="line"><b>PLAN</b><span class="dots"></span><b>${prem ? 'PREMIUM' : 'FREE'}</b></div>
       <div class="line"><b>TOTAL</b><span class="dots"></span><b>${prem ? '$5.00/mo' : '$0.00'}</b></div>
       ${prem ? '<div style="color:var(--subtle)">demo: nothing is charged</div>' : ''}
       ${proPreview ? '<div style="color:var(--accent-text);margin-top:6px">PRO items show in preview only</div>' : ''}
-      <div class="barcode" aria-hidden="true"></div></div><div class="tear"></div></div>`;
+      <div class="barcode" aria-hidden="true"></div><div class="save-line">${esc(saveText)}</div></div><div class="tear"></div></div>`;
   }
   function renderReceipts() {
     const h = receiptHtml(SS.current());
@@ -141,7 +131,7 @@
           ${s.reviewsReal ? '' : '<p class="notice">Reviews stay hidden until you tick this box. Made-up reviews are illegal in many places.</p>'}`;
       case 'gallery':
         return proNote + `<div class="thumbs">${s.gallery.map((d, i) => `<div class="thumb"><img src="${d}" alt="Photo ${i + 1}"><button type="button" data-act="photo-del" data-i="${i}" aria-label="Delete photo ${i + 1}">×</button></div>`).join('')}</div>
-          <label class="btn small" style="cursor:pointer">Upload photos<input type="file" accept="image/*" multiple data-upload="gallery" class="sr"></label>
+          <label class="btn small upload">Upload photos<input type="file" accept="image/*" multiple data-upload="gallery" class="sr"></label>
           <p class="help">Photos are shrunk and stored only in this browser. Deleting one here removes it completely. Up to 12.</p>`;
       case 'booking': {
         const bad = s.bookingUrl && !SSGen.safeUrl(s.bookingUrl);
@@ -161,8 +151,10 @@
   function renderEditor() {
     const s = SS.current();
     if (!s) {
-      editor.innerHTML = `<div class="card"><h2>What kind of business is it?</h2><p class="help">We'll fill in a starting price list and FAQ you can change.</p>${presetPicker()}</div>
-        <div class="card"><p class="help" style="margin:0">Everything you make is saved only in this browser. <a href="privacy.html">How your data is handled</a></p></div>`;
+      editor.innerHTML = `<div class="group"><h2>What kind of business is it?</h2><p class="help">We'll fill in a starting price list and FAQ you can change.</p>${presetPicker()}</div>
+        <div class="group"><p class="help">Everything you make is saved only in this browser. <a href="privacy.html">How your data is handled</a></p></div>
+        <div class="rail-copy" id="receipt-copy"></div>`;
+      renderReceipts();
       return;
     }
     const movable = s.blocks.filter(b => !SS.blockInfo(b.id).fixed).map(b => b.id);
@@ -184,22 +176,23 @@
     }).join('');
 
     editor.innerHTML = `
-      <div class="card"><h2>Basics</h2>
+      <div class="group"><h2>Basics</h2>
         ${field('Business name', 'name', s.name, 'text', 'placeholder="Lucky Laundromat" autocomplete="organization"')}
         ${field('What you do', 'type', s.type, 'text', 'placeholder="Laundromat"')}
-        ${field('Short tagline', 'tagline', s.tagline, 'text', 'placeholder="Wash, dry and fold on Elm Street"')}
+        ${field('Short tagline', 'tagline', s.tagline, 'text', `placeholder="${esc((SS.PRESETS[s.preset] || SS.PRESETS.other).tagline)}"`)}
         <div class="two">${field('Phone', 'phone', s.phone, 'tel', 'placeholder="(555) 014-2290" autocomplete="tel"')}${field('Email', 'email', s.email, 'email', 'placeholder="hello@shop.com" autocomplete="email"')}</div>
         ${field('Address', 'address', s.address, 'text', 'placeholder="12 Elm Street, Springfield" autocomplete="street-address"')}
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           ${s.logo ? `<div class="thumb" style="width:64px"><img src="${s.logo}" alt="Your logo"><button type="button" data-act="logo-del" aria-label="Delete logo">×</button></div>` : ''}
-          <label class="btn small" style="cursor:pointer">${s.logo ? 'Change logo' : 'Upload logo'}<input type="file" accept="image/*" data-upload="logo" class="sr"></label>
+          <label class="btn small upload">${s.logo ? 'Change logo' : 'Upload logo'}<input type="file" accept="image/*" data-upload="logo" class="sr"></label>
         </div>
       </div>
-      <div class="card"><h2>Style</h2>
-        <div class="swatches" role="group" aria-label="Colors">${Object.entries(SS.THEMES).map(([k, t]) => `<button class="swatch" type="button" data-act="theme" data-v="${k}" aria-pressed="${s.theme === k}" aria-label="${t.name}" title="${t.name}" style="background:linear-gradient(135deg,${t.accent} 50%,${t.dark} 50%)"></button>`).join('')}</div>
+      <div class="group"><h2>Style</h2>
+        <div class="swatches" role="group" aria-label="Colors">${Object.entries(SS.THEMES).map(([k, t]) => `<button class="swatch" type="button" data-act="theme" data-v="${k}" aria-pressed="${s.theme === k}" ><i aria-hidden="true" style="background:linear-gradient(135deg,${t.accent} 50%,${t.dark} 50%)"></i><span>${t.name}</span></button>`).join('')}</div>
+        <p class="help">Clear is made to be easy to tell apart for color-blind visitors.</p>
         <div class="seg" role="group" aria-label="Font style">${Object.entries(SS.FONTS).map(([k, f]) => `<button type="button" data-act="font" data-v="${k}" aria-pressed="${s.font === k}">${f.name}</button>`).join('')}</div>
       </div>
-      <div class="card"><h2>Blocks</h2><p class="help">Switch blocks on, then tap the arrow to edit or move one.</p>${blocks}</div>
+      <div class="group"><h2>Blocks</h2><p class="help">Switch blocks on, then tap the arrow to edit or move one.</p>${blocks}</div>
       <div class="rail-copy" id="receipt-copy"></div>`;
     renderReceipts();
   }
@@ -294,16 +287,11 @@
   /* ---------- plan: upgrade and cancel ---------- */
   function upgrade(reason) {
     if (isPremium()) { toast("You're already on Premium."); return; }
-    dialog(`${reason ? `<p style="color:var(--ink);font-weight:600">${esc(reason)}</p>` : ''}
-      <div class="receipt dark"><div class="paper">
-        <div style="text-align:center;font-weight:700">SITE STARTER · PREMIUM</div><div class="dash"></div>
-        <div class="line"><span>unlimited websites</span><span class="dots"></span><span>✓</span></div>
-        <div class="line"><span>reviews, photos, booking, faq</span><span class="dots"></span><span>✓</span></div>
-        <div class="line"><span>qr code flyer</span><span class="dots"></span><span>✓</span></div>
-        <div class="line"><span>no footer badge</span><span class="dots"></span><span>✓</span></div>
-        <div class="dash"></div><div class="line"><b>TOTAL</b><span class="dots"></span><b>$5.00/mo</b></div>
-        <div>no free trial · cancel any time</div></div><div class="tear"></div></div>
-      <p class="notice" style="margin-top:14px">This is a class demo: no payment is taken and nothing renews. In a real version you'd see the full price before paying, get a reminder before any renewal, and cancel in one click under Settings.</p>`,
+    dialog(`<h2>Premium, $5 a month</h2>
+      ${reason ? `<p style="color:var(--ink);font-weight:600">${esc(reason)}</p>` : ''}
+      <ul><li>Unlimited websites</li><li>Reviews, photo gallery, booking button and FAQ blocks</li><li>QR code flyer</li><li>No footer badge</li></ul>
+      <p>No free trial. Cancel any time.</p>
+      <p class="notice">This is a class demo: no payment is taken and nothing renews. In a real version you'd see the full price before paying, get a reminder before any renewal, and cancel in one click under Settings.</p>`,
       [['Not now'], ['Switch to Premium (demo)', () => { SS.state.plan = 'premium'; commit(true); toast('Premium is on. You can cancel any time in Settings.'); }, 'pri']]);
   }
   function cancelPremium() {
@@ -316,17 +304,17 @@
   function openSettings() {
     const s = SS.current();
     const d = dialog(`<h2>Settings</h2>
-      <h3 style="font-size:17px;margin:14px 0 6px">Plan</h3>
+      <h3 style="font-size:1.0625rem;margin:14px 0 6px">Plan</h3>
       <p>You're on <b>${isPremium() ? 'Premium (demo)' : 'Free'}</b>.</p>
       ${isPremium() ? '<button class="btn small danger" type="button" data-s="cancel">Cancel Premium</button>' : '<button class="btn small pri" type="button" data-s="upgrade">See Premium</button>'}
-      <h3 style="font-size:17px;margin:20px 0 6px">Your data</h3>
+      <h3 style="font-size:1.0625rem;margin:20px 0 6px">Your data</h3>
       <p>Your sites, text and photos are stored only in this browser. Nothing is uploaded to us.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <button class="btn small" type="button" data-s="download">Download my data</button>
         ${s ? '<button class="btn small danger" type="button" data-s="del-site">Delete this site</button>' : ''}
         <button class="btn small danger" type="button" data-s="del-all">Delete everything</button>
       </div>
-      <p class="help" style="margin-top:14px"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>`, [['Done']]);
+      <p class="help" style="margin-top:14px"><a href="privacy.html">Privacy policy</a> <a href="terms.html" style="margin-left:14px">Terms</a></p>`, [['Done']]);
     d.el.addEventListener('click', e => {
       const a = e.target.closest('[data-s]')?.dataset.s; if (!a) return;
       d.close();
@@ -341,7 +329,7 @@
         SS.state.sites = SS.state.sites.filter(x => x.id !== s.id); SS.state.currentId = SS.state.sites[0]?.id || null; openBlock = null; commit(true); toast('Site deleted.');
       }, true);
       if (a === 'del-all') confirmBox('Delete everything?', 'Every site, photo and setting will be erased from this browser. This cannot be undone.', 'Delete everything', () => {
-        SS.deleteEverything(); openBlock = null; renderEditor(); renderTopbar(); renderReceipts(); updatePreview(); $('#save-state').textContent = 'Nothing saved';
+        clearTimeout(saveTimer); SS.deleteEverything(); SSA11y.reset(); openBlock = null; setSaveState('Nothing saved'); renderEditor(); renderTopbar(); renderReceipts(); updatePreview();
         toast('Everything is deleted from this browser, photos included.');
       }, true);
     });
@@ -356,10 +344,11 @@
     if (!s.name.trim()) { toast('Add your business name first.'); $('[data-f="name"]')?.focus(); return; }
     const html = SSGen.render(s, { premium: isPremium() });
     const left = s.blocks.filter(b => b.on && SS.blockInfo(b.id).pro && !isPremium()).map(b => SS.blockInfo(b.id).name);
-    dialog(`<h2>Export your site</h2>
+    const d = dialog(`<h2>Export your site</h2>
       <p>You'll get one HTML file. Upload it to any web host (GitHub Pages and Netlify have free plans) and it just works.</p>
       ${left.length ? `<p class="notice">Left out because they're Pro: ${esc(left.join(', '))}.</p>` : ''}
-      ${isPremium() ? '' : '<p class="help">Free sites have a small "Made with Site Starter" link in the footer.</p>'}`,
+      ${isPremium() ? '' : '<p class="help">Free sites have a small "Made with Site Starter" link in the footer.</p>'}
+      <p style="margin-top:14px"><button class="btn small" type="button" data-qr>QR flyer <span class="pro">Pro</span></button></p>`,
       [['Copy HTML', () => { navigator.clipboard.writeText(html).then(() => toast('HTML copied.'), () => toast('Your browser blocked copying. Use Download instead.')); }],
        ['Download file', () => {
          const blob = new Blob([html], { type: 'text/html' });
@@ -367,6 +356,7 @@
          document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
          toast(`Downloaded ${slug(s)}.html`);
        }, 'pri']]);
+    d.el.addEventListener('click', e => { if (e.target.closest('[data-qr]')) { d.close(); qrFlyer(); } });
   });
 
   /* ---------- QR flyer (Premium) ---------- */
@@ -376,7 +366,7 @@
       const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = fail; document.head.append(el);
     });
   }
-  $('#qr-btn').addEventListener('click', async () => {
+  async function qrFlyer() {
     if (!isPremium()) { upgrade('The QR code flyer is a Premium tool.'); return; }
     const s = SS.current(); if (!s) { toast('Make a site first.'); return; }
     let libOk = true;
@@ -396,7 +386,7 @@
       const svg = $('svg', box); if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR code for ' + u); }
     };
     inp.addEventListener('input', draw); draw();
-  });
+  }
 
   /* ---------- view controls ---------- */
   $$('[data-device]').forEach(b => b.addEventListener('click', () => {
@@ -408,10 +398,18 @@
     $('#layout').classList.toggle('show-preview', b.dataset.tab === 'preview');
   }));
 
+  const SEE = { protan: 'url(#cb-protan)', deutan: 'url(#cb-deutan)', tritan: 'url(#cb-tritan)', gray: 'grayscale(1)' };
+  $('#see').addEventListener('change', e => {
+    const v = e.target.value;
+    device.style.filter = SEE[v] || '';
+    $('#see-note').hidden = !v;
+    $('#see-note').textContent = v ? `Preview shown as ${e.target.selectedOptions[0].text}, approximately. Your site's colors don't change.` : '';
+  });
+
   /* ---------- start ---------- */
   if (SS.state.currentId && !SS.current()) SS.state.currentId = SS.state.sites[0]?.id || null;
   const want = new URLSearchParams(location.search).get('preset');
   if (!SS.state.sites.length && want && SS.PRESETS[want]) createSite(want);
+  if (!saveText) setSaveState(SS.state.sites.length ? 'Saved in this browser' : 'Nothing saved yet');
   renderEditor(); renderTopbar(); renderReceipts(); updatePreview();
-  $('#save-state').textContent = SS.state.sites.length ? 'Saved in this browser' : 'Nothing saved yet';
 })();

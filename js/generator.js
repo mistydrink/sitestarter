@@ -11,6 +11,12 @@
     return `
 :root{--bg:${t.bg};--card:${t.card};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--on-accent:${t.onAccent};--dark:${t.dark};--on-dark:${t.onDark}}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:96px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--card)}
+.hero :focus-visible{outline-color:var(--on-dark);box-shadow:0 0 0 7px var(--dark)}
+main:focus{outline:none;box-shadow:none}
+.skip{position:absolute;left:12px;top:-200px;z-index:20;background:var(--card);color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:700}
+.skip:focus{top:12px}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ${f.body};-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:${f.head};line-height:1.1;margin:0}
@@ -31,11 +37,11 @@ a{color:inherit}
 .row b{white-space:nowrap}
 .today{font-weight:700}
 .status{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
-.dot{width:10px;height:10px;border-radius:50%;background:#12805C}
-.dot.closed{background:#B42318}
+.mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#12805C;color:#fff;font:700 12px/1 system-ui,sans-serif}
+.mark.closed{background:#B42318}
 .review{margin:0 0 14px}
 .review p{margin:4px 0 0}
-.stars{color:var(--accent);letter-spacing:2px}
+.stars{color:var(--ink);letter-spacing:2px}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
@@ -46,7 +52,11 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
 .pro-preview{outline:3px dashed var(--accent);outline-offset:-3px}
 .pro-preview::after{content:"PRO preview";position:absolute;top:12px;right:12px;font:700 11px/1 system-ui,sans-serif;background:var(--accent);color:var(--on-accent);padding:5px 8px;border-radius:999px}
-.empty{color:var(--muted);font-style:italic}`;
+.empty{color:var(--muted);font-style:italic}
+.callbar.todo{background:var(--card);color:var(--muted);border:2px dashed var(--muted);box-shadow:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-contrast:more){:root{--muted:var(--ink)}.hero p{opacity:1!important}.tile{border:2px solid var(--ink)}}
+@media(forced-colors:active){.btn,.callbar,.tile,.hero,.mark{border:2px solid CanvasText}}`;
   }
 
   const PHONE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
@@ -61,7 +71,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:
       }
       case 'hours': {
         const rows = s.hours.map((h, i) => `<div class="row" data-day="${i}"><span>${esc(h.day)}</span><b>${h.closed ? 'Closed' : `${esc(t12(h.open))} – ${esc(t12(h.close))}`}</b></div>`).join('');
-        return `<section class="tile"><h2>Hours</h2><div class="status" id="ss-status" hidden><span class="dot"></span><span></span></div>${rows}</section>`;
+        return `<section class="tile"><h2>Hours</h2><div class="status" id="ss-status" hidden><span class="mark" aria-hidden="true"></span><span></span></div>${rows}</section>`;
       }
       case 'about':
         if (!s.about) return preview ? `<section class="tile"><h2>About</h2><p class="empty">Write a few lines about your business.</p></section>` : '';
@@ -74,7 +84,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:
       case 'reviews': {
         const list = s.reviews.filter(r => r.text);
         if (!s.reviewsReal || !list.length) return preview ? `<section class="tile"><h2>Reviews</h2><p class="empty">Add real reviews from real customers and confirm they're genuine to show this block.</p></section>` : '';
-        return `<section class="tile"><h2>What customers say</h2>${list.map(r => { const n = Math.max(1, Math.min(5, Number(r.stars) || 5)); return `<div class="review"><span class="stars" aria-label="${n} out of 5 stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span><p>“${esc(r.text)}”</p><b>${esc(r.name || 'A customer')}</b></div>`; }).join('')}<p class="note">Reviews shared by ${esc(name)} with their customers' permission.</p></section>`;
+        return `<section class="tile"><h2>What customers say</h2>${list.map(r => { const n = Math.max(1, Math.min(5, Number(r.stars) || 5)); return `<div class="review"><span class="stars" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span><p>“${esc(r.text)}”</p><b>${esc(r.name || 'A customer')}</b></div>`; }).join('')}<p class="note">Reviews shared by ${esc(name)} with their customers' permission.</p></section>`;
       }
       case 'gallery': {
         const imgs = s.gallery.filter(isImg);
@@ -116,7 +126,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:
     const call = tel
       ? `<a class="callbar" href="${tel}">${PHONE_ICON}Call ${esc(s.phone)}</a>`
       : s.email ? `<a class="callbar" href="mailto:${esc(s.email)}">Email us</a>`
-      : opts.preview ? `<span class="callbar" style="opacity:.6">Add a phone number</span>` : '';
+      : opts.preview ? `<span class="callbar todo">Add a phone number</span>` : '';
     const hoursJson = JSON.stringify(s.hours.map(h => ({ c: !!h.closed, o: h.open, e: h.close }))).replace(/</g, '\\u003c');
     const year = new Date().getFullYear();
     const badge = opts.premium ? '' : `<span>Made with <a href="${esc(SS.HOME_URL)}" target="_blank" rel="noopener">Site Starter</a></span>`;
@@ -127,10 +137,12 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}${s.type ? ' · ' + esc(s.type) : ''}</title>
 <meta name="description" content="${esc(s.tagline || s.type || name)}">
+<link rel="icon" href="data:,">
 <style>${css(t, f)}</style>
 </head>
 <body>
-<main class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<main class="wrap" id="main" tabindex="-1">
 <header class="hero">
 ${logo}
 <h1>${esc(name)}</h1>
@@ -143,13 +155,14 @@ ${body}
 </div>
 </main>
 <footer><span>© ${year} ${esc(name)}</span>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}<span>This site uses no cookies or tracking.</span>${badge}</footer>
-${call}
+${call ? `<nav aria-label="Contact">${call}</nav>` : ''}
 <script>
+document.querySelector('.skip').addEventListener('click',function(e){e.preventDefault();var m=document.getElementById('main');m.focus();m.scrollIntoView();});
 (function(){var H=${hoursJson};var el=document.getElementById('ss-status');if(!el)return;
 var now=new Date(),d=(now.getDay()+6)%7,h=H[d],m=now.getHours()*60+now.getMinutes();
 function mins(x){var p=String(x||'0:0').split(':');return (+p[0])*60+(+p[1]||0);}
 var open=h&&!h.c&&m>=mins(h.o)&&m<mins(h.e);
-el.hidden=false;el.lastChild.textContent=open?'Open now':'Closed now';if(!open)el.firstChild.className='dot closed';
+el.hidden=false;el.lastChild.textContent=open?'Open now':'Closed now';el.firstChild.textContent=open?'\u2713':'\u2715';if(!open)el.firstChild.className='mark closed';
 var row=document.querySelector('[data-day="'+d+'"]');if(row)row.className+=' today';})();
 </script>
 </body>

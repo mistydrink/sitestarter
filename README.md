@@ -13,6 +13,8 @@ Open `index.html` for the landing page or `app.html` for the editor. There's no 
 - **Blocks:** header, call button, price list, hours (with an automatic "Open now"), about, map link, and the Pro blocks: reviews, photo gallery, booking button and FAQ.
 - **Live preview:** the site updates as you type, in desktop or phone size.
 - **Receipt:** a running receipt adds up the blocks on your site and your plan.
+- **See it as:** shows the preview roughly as it looks with protanopia, deuteranopia, tritanopia or in grayscale. The Clear color theme is made to be easy to tell apart.
+- **Accessibility panel:** on every page. Color-blind friendly colors, contrast, text size, readable spacing, underlined links and reduced motion, saved in your browser. It changes Site Starter only, not the sites you make.
 - **Export:** downloads one standalone `.html` file with no outside fonts, scripts, cookies or trackers.
 - **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium ($5/month, a **demo** in this project, so nothing is charged) adds unlimited sites, Pro blocks, the QR code flyer and no badge.
 
@@ -27,6 +29,7 @@ css/base.css        shared design tokens and components
 css/app.css         editor layout
 js/store.js         data: blocks, themes, presets, saving to localStorage
 js/generator.js     turns a site's data into a safe, standalone HTML page
+js/a11y.js          accessibility panel and the shared dialog
 js/app.js           editor logic: blocks, uploads, export, QR flyer, settings
 js/vendor/qrcode.js qrcode-generator 1.4.4 by Kazuhiko Arase (MIT), bundled
 design-system/      colors, type and rules the UI follows
