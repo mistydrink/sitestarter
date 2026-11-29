@@ -2,7 +2,7 @@
 
 Snap together a website for a local business from simple blocks, like hours, a call button, a price list and a map, then download it as one HTML file that works on any phone.
 
-A class project by mist.
+A demo of a future site by mist, hosted on GitHub. Premium can't be charged.
 
 ## Try it
 
@@ -13,10 +13,11 @@ Open `index.html` for the landing page or `app.html` for the editor. There's no 
 - **Blocks:** header, call button, price list, hours (with an automatic "Open now"), about, map link, and the Pro blocks: reviews, photo gallery, booking button and FAQ.
 - **Live preview:** the site updates as you type, in desktop or phone size.
 - **Receipt:** a running receipt adds up the blocks on your site and your plan.
-- **See it as:** shows the preview roughly as it looks with protanopia, deuteranopia, tritanopia or in grayscale. The Clear color theme is made to be easy to tell apart.
-- **Accessibility panel:** on every page. Color-blind friendly colors, contrast, text size, readable spacing, underlined links and reduced motion, saved in your browser. It changes Site Starter only, not the sites you make.
+- **See it as:** shows the preview roughly as it looks with each type of color blindness. Hover a choice to try it.
+- **Color schemes:** site themes for red, green, blue-yellow and total color blindness, previewed on your site as you hover.
+- **Accessibility panel:** on every page. A color scheme for each kind of color blindness, contrast, text size, readable spacing, underlined links and reduced motion, saved in your browser. It changes Site Starter only, not the sites you make.
 - **Export:** downloads one standalone `.html` file with no outside fonts, scripts, cookies or trackers.
-- **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium ($5/month, a **demo** in this project, so nothing is charged) adds unlimited sites, Pro blocks, the QR code flyer and no badge.
+- **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium (planned at $5/month; it **can't be charged** in this demo) adds unlimited sites, Pro blocks, the QR code flyer and no badge.
 
 ## Files
 
@@ -52,7 +53,7 @@ Each of these is a common reason small apps get into legal trouble. Here's how S
 | 9 | Free trial with no reminder | There are no free trials. The terms promise a reminder before any renewal if real payments are ever added. |
 | 10 | AI chatbot with no self-harm response | Site Starter has no chatbot. If one is ever added, it needs crisis resources first. |
 
-This is a student project, not legal advice. Have a lawyer review the policy before taking real payments.
+This is a demo, not legal advice. Have a lawyer review the policy before taking real payments.
 
 ## Security
 

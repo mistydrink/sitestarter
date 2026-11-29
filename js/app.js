@@ -75,8 +75,8 @@
       <div style="text-align:center;color:var(--subtle)">${esc(s.name || 'untitled')}</div>
       <div class="dash"></div>${lines}<div class="dash"></div>
       <div class="line"><b>PLAN</b><span class="dots"></span><b>${prem ? 'PREMIUM' : 'FREE'}</b></div>
-      <div class="line"><b>TOTAL</b><span class="dots"></span><b>${prem ? '$5.00/mo' : '$0.00'}</b></div>
-      ${prem ? '<div style="color:var(--subtle)">demo: nothing is charged</div>' : ''}
+      <div class="line"><b>TOTAL</b><span class="dots"></span><b>$0.00</b></div>
+      ${prem ? '<div style="color:var(--subtle)">demo: Premium cannot be charged</div>' : ''}
       ${proPreview ? '<div style="color:var(--accent-text);margin-top:6px">PRO items show in preview only</div>' : ''}
       <div class="barcode" aria-hidden="true"></div><div class="save-line">${esc(saveText)}</div></div><div class="tear"></div></div>`;
   }
@@ -188,13 +188,24 @@
         </div>
       </div>
       <div class="group"><h2>Style</h2>
-        <div class="swatches" role="group" aria-label="Colors">${Object.entries(SS.THEMES).map(([k, t]) => `<button class="swatch" type="button" data-act="theme" data-v="${k}" aria-pressed="${s.theme === k}" ><i aria-hidden="true" style="background:linear-gradient(135deg,${t.accent} 50%,${t.dark} 50%)"></i><span>${t.name}</span></button>`).join('')}</div>
-        <p class="help">Clear is made to be easy to tell apart for color-blind visitors.</p>
+        <div class="field"><span id="theme-label">Colors</span><div id="theme-dd"></div></div>
+        <p class="help">Hover or use the arrow keys in the list to see each one on your site.</p>
         <div class="seg" role="group" aria-label="Font style">${Object.entries(SS.FONTS).map(([k, f]) => `<button type="button" data-act="font" data-v="${k}" aria-pressed="${s.font === k}">${f.name}</button>`).join('')}</div>
       </div>
       <div class="group"><h2>Blocks</h2><p class="help">Switch blocks on, then tap the arrow to edit or move one.</p>${blocks}</div>
       <div class="rail-copy" id="receipt-copy"></div>`;
+    $('#theme-dd').append(SSA11y.dropdown({
+      labelledby: 'theme-label', value: s.theme,
+      options: Object.entries(SS.THEMES).map(([value, t]) => ({ value, label: t.name, hint: t.hint, swatch: [t.accent, t.dark] })),
+      onSelect: v => { s.theme = v; commit(false); }, onPreview: v => paint(v || s.theme),
+    }).el);
     renderReceipts();
+  }
+  function paint(key) {
+    const root = frame.contentDocument && frame.contentDocument.documentElement;
+    if (!root) return;
+    if (document.documentElement.dataset.motion === 'reduce') root.style.setProperty('--fade', '0s');
+    Object.entries(SSGen.vars(SS.THEMES[key] || SS.THEMES.coral)).forEach(([k, v]) => root.style.setProperty(k, v));
   }
 
   /* ---------- images ---------- */
@@ -265,7 +276,6 @@
     if (act === 'del') { s[b.dataset.list].splice(+b.dataset.i, 1); commit(true); }
     if (act === 'photo-del') { s.gallery.splice(+b.dataset.i, 1); commit(true); toast('Photo deleted.'); }
     if (act === 'logo-del') { s.logo = ''; commit(true); toast('Logo deleted.'); }
-    if (act === 'theme') { s.theme = b.dataset.v; commit(true); $(`[data-act="theme"][data-v="${s.theme}"]`)?.focus(); }
     if (act === 'font') { s.font = b.dataset.v; commit(true); $(`[data-act="font"][data-v="${s.font}"]`)?.focus(); }
   });
 
@@ -287,11 +297,11 @@
   /* ---------- plan: upgrade and cancel ---------- */
   function upgrade(reason) {
     if (isPremium()) { toast("You're already on Premium."); return; }
-    dialog(`<h2>Premium, $5 a month</h2>
+    dialog(`<h2>Premium (demo)</h2>
       ${reason ? `<p style="color:var(--ink);font-weight:600">${esc(reason)}</p>` : ''}
       <ul><li>Unlimited websites</li><li>Reviews, photo gallery, booking button and FAQ blocks</li><li>QR code flyer</li><li>No footer badge</li></ul>
-      <p>No free trial. Cancel any time.</p>
-      <p class="notice">This is a class demo: no payment is taken and nothing renews. In a real version you'd see the full price before paying, get a reminder before any renewal, and cancel in one click under Settings.</p>`,
+      <p>Planned price: $5 a month. No free trial. Cancel any time.</p>
+      <p class="notice">Premium can't be charged. This is a demo of a future site, hosted on GitHub, so no payment is taken and nothing renews.</p>`,
       [['Not now'], ['Switch to Premium (demo)', () => { SS.state.plan = 'premium'; commit(true); toast('Premium is on. You can cancel any time in Settings.'); }, 'pri']]);
   }
   function cancelPremium() {
@@ -398,13 +408,29 @@
     $('#layout').classList.toggle('show-preview', b.dataset.tab === 'preview');
   }));
 
-  const SEE = { protan: 'url(#cb-protan)', deutan: 'url(#cb-deutan)', tritan: 'url(#cb-tritan)', gray: 'grayscale(1)' };
-  $('#see').addEventListener('change', e => {
-    const v = e.target.value;
-    device.style.filter = SEE[v] || '';
+  const SEE = [
+    ['', 'Normal', 'Full color vision', ''],
+    ['protan', 'Protanopia', 'Red-blind', 'url(#cb-protan)'],
+    ['protanomaly', 'Protanomaly', 'Red-weak', 'url(#cb-protanomaly)'],
+    ['deutan', 'Deuteranopia', 'Green-blind', 'url(#cb-deutan)'],
+    ['deuteranomaly', 'Deuteranomaly', 'Green-weak', 'url(#cb-deuteranomaly)'],
+    ['tritan', 'Tritanopia', 'Blue-blind', 'url(#cb-tritan)'],
+    ['tritanomaly', 'Tritanomaly', 'Blue-weak', 'url(#cb-tritanomaly)'],
+    ['gray', 'Achromatopsia', 'No color', 'grayscale(1)'],
+    ['grayweak', 'Achromatomaly', 'Very little color', 'grayscale(.7)'],
+  ];
+  let seeing = '';
+  function look(v) {
+    const [, label, , filter] = SEE.find(x => x[0] === v);
+    device.style.filter = filter;
     $('#see-note').hidden = !v;
-    $('#see-note').textContent = v ? `Preview shown as ${e.target.selectedOptions[0].text}, approximately. Your site's colors don't change.` : '';
-  });
+    $('#see-note').textContent = v ? `Preview shown as ${label}, approximately. Your site's colors don't change.` : '';
+  }
+  $('#see-dd').append(SSA11y.dropdown({
+    labelledby: 'see-label', value: '', overlay: true,
+    options: SEE.map(([value, label, hint]) => ({ value, label, hint })),
+    onSelect: v => { seeing = v; }, onPreview: v => look(v ?? seeing),
+  }).el);
 
   /* ---------- start ---------- */
   if (SS.state.currentId && !SS.current()) SS.state.currentId = SS.state.sites[0]?.id || null;

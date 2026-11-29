@@ -21,16 +21,22 @@ Direction: **Snap-together blocks.** The hero shows a real generated site. Page 
 
 The off switch track is `#7A8090`.
 
-### Color-blind friendly colors
+### Color schemes
 
-Turned on from the accessibility panel (Okabe-Ito based, one toggle for all types):
+Chosen in the accessibility panel. Each also swaps `--on-accent`, `--accent-hover`, `--accent-text`, `--accent-on-dark`, `--ring`, `--note-bg` and `--note-ink`.
 
-| Token | Value |
-|---|---|
-| `--success` | `#005A8F` |
-| `--danger` | `#B34E00` |
+| Scheme | For | Accent | Success | Danger |
+|---|---|---|---|---|
+| `protan` Blue and gold | Protanopia, protanomaly | `#0A5FB4` | `#0A5FB4` | `#8A5A00` |
+| `deutan` Navy and orange | Deuteranopia, deuteranomaly | `#F59B00` | `#1F4E9C` | `#A84300` |
+| `tritan` Crimson and teal | Tritanopia, tritanomaly | `#C4123F` | `#00605C` | `#B00020` |
+| `mono` Black and white | Achromatopsia, achromatomaly | `#3A3F4B` | `#2B2F38` | `#121417`, dashed |
 
-The **Clear** site theme uses bg `#F4F6F8`, card `#FFFFFF`, ink and dark `#111827`, muted `#4B5563`, accent `#005A8F` with white text.
+Site themes with the same four names live in `THEMES` (`js/store.js`), next to **Clear**.
+
+## Dropdowns
+
+Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates open, previews on hover and keyboard focus, and restores the saved choice when closed.
 
 ## Type
 

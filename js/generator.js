@@ -7,9 +7,11 @@
   const isImg = d => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(d || ''));
   const t12 = hhmm => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; const h12 = ((h + 11) % 12) + 1; return m ? `${h12}:${String(m).padStart(2, '0')}${ap}` : `${h12}${ap}`; };
 
-  function css(t, f) {
+  const vars = t => ({ '--bg': t.bg, '--card': t.card, '--ink': t.ink, '--muted': t.muted, '--accent': t.accent, '--on-accent': t.onAccent, '--dark': t.dark, '--on-dark': t.onDark, '--good': t.good || '#12805C', '--bad': t.bad || '#B42318' });
+
+  function css(t, f, preview) {
     return `
-:root{--bg:${t.bg};--card:${t.card};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--on-accent:${t.onAccent};--dark:${t.dark};--on-dark:${t.onDark}}
+:root{${Object.entries(vars(t)).map(([k, v]) => k + ':' + v).join(';')}}${preview ? '\nbody,.hero,.tile,.btn,.callbar,.mark{transition:background-color var(--fade,.25s),color var(--fade,.25s)}' : ''}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-bottom:96px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--card)}
@@ -37,8 +39,8 @@ a{color:inherit}
 .row b{white-space:nowrap}
 .today{font-weight:700}
 .status{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
-.mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#12805C;color:#fff;font:700 12px/1 system-ui,sans-serif}
-.mark.closed{background:#B42318}
+.mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font:700 12px/1 system-ui,sans-serif}
+.mark.closed{background:var(--bad)}
 .review{margin:0 0 14px}
 .review p{margin:4px 0 0}
 .stars{color:var(--ink);letter-spacing:2px}
@@ -138,7 +140,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 120px;font-size:13px;color:
 <title>${esc(name)}${s.type ? ' · ' + esc(s.type) : ''}</title>
 <meta name="description" content="${esc(s.tagline || s.type || name)}">
 <link rel="icon" href="data:,">
-<style>${css(t, f)}</style>
+<style>${css(t, f, opts.preview)}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -169,5 +171,5 @@ var row=document.querySelector('[data-day="'+d+'"]');if(row)row.className+=' tod
 </html>`;
   }
 
-  window.SSGen = { render, esc, safeUrl, telHref };
+  window.SSGen = { render, vars, esc, safeUrl, telHref };
 })();

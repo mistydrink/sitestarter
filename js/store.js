@@ -23,7 +23,11 @@
     forest: { name: 'Forest', bg: '#F0F5F1', card: '#FFFFFF', ink: '#12241A', muted: '#45584C', accent: '#15803D', onAccent: '#FFFFFF', dark: '#12241A', onDark: '#FFFFFF' },
     berry:  { name: 'Berry',  bg: '#FBF1F5', card: '#FFFFFF', ink: '#24101A', muted: '#5E4652', accent: '#BE185D', onAccent: '#FFFFFF', dark: '#24101A', onDark: '#FFFFFF' },
     night:  { name: 'Night',  bg: '#0F1115', card: '#1A1D24', ink: '#F2F4F7', muted: '#AEB4C0', accent: '#FFC857', onAccent: '#121417', dark: '#000000', onDark: '#FFFFFF' },
-    clear:  { name: 'Clear',  bg: '#F4F6F8', card: '#FFFFFF', ink: '#111827', muted: '#4B5563', accent: '#005A8F', onAccent: '#FFFFFF', dark: '#111827', onDark: '#FFFFFF' },
+    clear:  { name: 'Clear',  bg: '#F4F6F8', card: '#FFFFFF', ink: '#111827', muted: '#4B5563', accent: '#005A8F', onAccent: '#FFFFFF', dark: '#111827', onDark: '#FFFFFF', hint: 'Easy to tell apart' },
+    protan: { name: 'Blue and gold', bg: '#F5F7FB', card: '#FFFFFF', ink: '#10182B', muted: '#47516B', accent: '#0A5FB4', onAccent: '#FFFFFF', dark: '#10182B', onDark: '#FFFFFF', good: '#0A5FB4', bad: '#8A5A00', hint: 'Red-blind: protanopia, protanomaly' },
+    deutan: { name: 'Navy and orange', bg: '#F7F6F3', card: '#FFFFFF', ink: '#12203F', muted: '#4A5470', accent: '#F59B00', onAccent: '#121417', dark: '#12203F', onDark: '#FFFFFF', good: '#1F4E9C', bad: '#A84300', hint: 'Green-blind: deuteranopia, deuteranomaly' },
+    tritan: { name: 'Crimson and teal', bg: '#F4F8F7', card: '#FFFFFF', ink: '#1A1416', muted: '#54494D', accent: '#C4123F', onAccent: '#FFFFFF', dark: '#06302E', onDark: '#FFFFFF', good: '#00706B', bad: '#B00020', hint: 'Blue-yellow: tritanopia, tritanomaly' },
+    mono:   { name: 'Black and white', bg: '#F4F4F4', card: '#FFFFFF', ink: '#111111', muted: '#444444', accent: '#5E5E5E', onAccent: '#FFFFFF', dark: '#000000', onDark: '#FFFFFF', good: '#444444', bad: '#000000', hint: 'No color: achromatopsia, achromatomaly' },
   };
 
   const FONTS = {
