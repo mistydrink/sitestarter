@@ -24,7 +24,11 @@
 
     let rx = rest[1], ry = rest[0], vx = 0, vy = 0, tx = 0, ty = 0, drag = null, raf = 0, last = 0;
     const clampX = v => Math.max(-38, Math.min(38, v));
-    const apply = () => { p.style.transform = `rotateX(${(rx + ty).toFixed(2)}deg) rotateY(${(ry + tx).toFixed(2)}deg)`; };
+    const apply = () => {
+      const ax = rx + ty, ay = ry + tx, r = Math.PI / 180;
+      p.style.transform = `rotateX(${ax.toFixed(2)}deg) rotateY(${ay.toFixed(2)}deg)`;
+      p.classList.toggle('flip', Math.cos(ax * r) * Math.cos(ay * r) < 0);
+    };
     apply();
 
     function tick(t) {

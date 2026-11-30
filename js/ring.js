@@ -37,6 +37,7 @@
         const k = Math.min(1, Math.abs(d) / 90);
         c.style.opacity = (1 - k * .55).toFixed(3);
         c.style.filter = k > .05 ? `saturate(${1 - k * .6}) brightness(${1 - k * .25})` : '';
+        c.style.visibility = Math.abs(d) > 90 ? 'hidden' : 'visible';
       });
       const f = idx(rot);
       if (f !== front) {
