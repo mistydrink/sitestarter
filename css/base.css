@@ -110,7 +110,7 @@ main:focus { outline: none; }
 
 /* toasts and dialogs */
 #toasts { position: fixed; top: 16px; right: 16px; z-index: 100; display: grid; gap: 8px; width: min(340px, calc(100vw - 32px)); pointer-events: none; }
-.toast { background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 14px; font-size: .875rem; box-shadow: 0 8px 24px rgba(18,20,23,.2); animation: tin .25s ease-out; }
+.toast { pointer-events: auto; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 14px; font-size: .875rem; box-shadow: 0 8px 24px rgba(18,20,23,.2); animation: tin .25s ease-out; }
 @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
 .scrim { position: fixed; inset: 0; z-index: 90; background: rgba(18,20,23,.45); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; }
 .dialog { background: var(--card); border-radius: 26px; padding: 26px; width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior: contain; }

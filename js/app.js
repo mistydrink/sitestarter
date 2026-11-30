@@ -6,6 +6,8 @@
   const editor = $('#editor'), frame = $('#preview'), device = $('#device');
   const QR_LIB = 'js/vendor/qrcode.js'; // qrcode-generator 1.4.4, MIT, bundled so no outside server is needed
   let openBlock = null;
+  const openSecs = new Set(['look', 'business']);
+  let pendingTemplate = null;
   const isPremium = () => SS.state.plan === 'premium';
 
   /* ---------- toasts and dialogs ---------- */
@@ -13,7 +15,14 @@
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
     $('#toasts').prepend(t);
     while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
-    setTimeout(() => t.remove(), 4000);
+    let left = 4000, since = Date.now(), timer = null;
+    const run = () => { since = Date.now(); timer = setTimeout(() => t.remove(), left); };
+    const pause = () => { if (!timer) return; clearTimeout(timer); timer = null; left = Math.max(800, left - (Date.now() - since)); };
+    const resume = () => { if (!timer && t.isConnected && !document.hidden && !t.matches(':hover')) run(); };
+    t.addEventListener('mouseenter', pause);
+    t.addEventListener('mouseleave', resume);
+    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+    run();
   }
   const dialog = SSA11y.dialog;
   function confirmBox(title, text, yesLabel, onYes, danger) {
@@ -101,7 +110,7 @@
 
   function blockBody(id, s) {
     const prem = isPremium(), info = SS.blockInfo(id);
-    const proNote = info.pro && !prem ? `<p class="notice">Pro block: it shows in your preview, but won't be in the exported site until you <button type="button" class="btn small" data-act="upgrade" style="min-height:32px;padding:0 10px;margin-left:4px">upgrade</button></p>` : '';
+    const proNote = '';
     switch (id) {
       case 'services':
         return proNote + s.services.map((x, i) => `<div class="mini">
@@ -114,12 +123,11 @@
           <b>${h.day}</b>
           <label class="check"><input type="checkbox" data-hours-closed data-i="${i}" ${h.closed ? 'checked' : ''}> Closed</label>
           <input type="time" aria-label="${h.day} opens" data-hours="open" data-i="${i}" value="${esc(h.open)}" ${h.closed ? 'disabled' : ''}>
-          <input type="time" aria-label="${h.day} closes" data-hours="close" data-i="${i}" value="${esc(h.close)}" ${h.closed ? 'disabled' : ''}></div>`).join('')
-          + '<p class="help">Your site shows "Open now" or "Closed now" by itself.</p>';
+          <input type="time" aria-label="${h.day} closes" data-hours="close" data-i="${i}" value="${esc(h.close)}" ${h.closed ? 'disabled' : ''}></div>`).join('');
       case 'about':
         return `<label class="field">About you<textarea data-f="about" placeholder="What makes your business special?">${esc(s.about)}</textarea></label>`;
       case 'map':
-        return `<p class="help">Uses the address from Basics${s.address ? `: <b>${esc(s.address)}</b>` : ' (add one above)'}. Visitors get a "Get directions" link to Google Maps. No map loads until they tap it.</p>`;
+        return '';
       case 'reviews':
         return proNote + s.reviews.map((r, i) => `<div style="display:grid;gap:6px"><div class="mini review">
           <input aria-label="Reviewer ${i + 1} name" data-list="reviews" data-i="${i}" data-k="name" value="${esc(r.name)}" placeholder="Customer's first name">
@@ -128,15 +136,15 @@
           <div class="mini faq"><textarea aria-label="Review ${i + 1} text" data-list="reviews" data-i="${i}" data-k="text" placeholder="What they said, word for word">${esc(r.text)}</textarea></div></div>`).join('')
           + `<button class="btn small" type="button" data-act="add" data-list="reviews">+ Add a review</button>
           <label class="check"><input type="checkbox" data-check="reviewsReal" ${s.reviewsReal ? 'checked' : ''}> These are real reviews from real customers, copied word for word, and I have their permission to share them.</label>
-          ${s.reviewsReal ? '' : '<p class="notice">Reviews stay hidden until you tick this box. Made-up reviews are illegal in many places.</p>'}`;
+          `;
       case 'gallery':
         return proNote + `<div class="thumbs">${s.gallery.map((d, i) => `<div class="thumb"><img src="${d}" alt="Photo ${i + 1}"><button type="button" data-act="photo-del" data-i="${i}" aria-label="Delete photo ${i + 1}">×</button></div>`).join('')}</div>
           <label class="btn small upload">Upload photos<input type="file" accept="image/*" multiple data-upload="gallery" class="sr"></label>
-          <p class="help">Photos are shrunk and stored only in this browser. Deleting one here removes it completely. Up to 12.</p>`;
+          `;
       case 'booking': {
         const bad = s.bookingUrl && !SSGen.safeUrl(s.bookingUrl);
         return proNote + field('Booking link', 'bookingUrl', s.bookingUrl, 'url', 'placeholder="https://calendly.com/your-shop"')
-          + (bad ? '<p class="notice">Links need to start with https://</p>' : '<p class="help">Your booking service (like Calendly or Square) handles the booking and its own privacy policy.</p>');
+          + (bad ? '<p class="notice">Links need to start with https://</p>' : '');
       }
       case 'faq':
         return proNote + s.faq.map((x, i) => `<div style="display:grid;gap:6px"><div class="mini faq">
@@ -151,8 +159,7 @@
   function renderEditor() {
     const s = SS.current();
     if (!s) {
-      editor.innerHTML = `<div class="group"><h2>What kind of business is it?</h2><p class="help">We'll fill in a starting price list and FAQ you can change.</p>${presetPicker()}</div>
-        <div class="group"><p class="help">Everything you make is saved only in this browser. <a href="privacy.html">How your data is handled</a></p></div>
+      editor.innerHTML = `<div class="group"><h2>What kind of business is it?</h2>${presetPicker()}</div>
         <div class="rail-copy" id="receipt-copy"></div>`;
       renderReceipts();
       return;
@@ -175,24 +182,29 @@
       </div>`;
     }).join('');
 
+    const tpl = SS.TEMPLATES[s.template] ? s.template : 'classic';
+    const sec = (key, title, icon, summary, body) => `<details class="sec" data-sec="${key}"${openSecs.has(key) ? ' open' : ''}>
+        <summary><span class="sec-ico" aria-hidden="true">${icon}</span><span class="sec-t"><b>${title}</b><small>${esc(summary)}</small></span><span class="sec-chev" aria-hidden="true">${CHEV}</span></summary>
+        <div class="sec-body">${body}</div></details>`;
+    const on = s.blocks.filter(b => b.on).length;
     editor.innerHTML = `
-      <div class="group"><h2>Basics</h2>
+      ${sec('look', 'Look', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>', `${SS.TEMPLATES[tpl].name} · ${(SS.THEMES[s.theme] || SS.THEMES.coral).name}`, `
+        <div class="tpl-now"><div><b>${SS.TEMPLATES[tpl].name}</b></div><button class="btn small dark" type="button" data-act="looks">Browse looks</button></div>
+        <div class="tpl-strip" role="group" aria-label="Look">${Object.entries(SS.TEMPLATES).map(([k, t]) => `<button type="button" data-act="tpl" data-v="${k}" aria-pressed="${tpl === k}">${t.name}</button>`).join('')}</div>
+        <div class="field"><span id="theme-label">Colors</span><div id="theme-dd"></div></div>
+        <div class="field"><span>Font</span><div class="seg" role="group" aria-label="Font style">${Object.entries(SS.FONTS).map(([k, f]) => `<button type="button" data-act="font" data-v="${k}" aria-pressed="${s.font === k}">${f.name}</button>`).join('')}</div></div>`)}
+      ${sec('business', 'Business', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>', s.name || 'Name, tagline, logo', `
         ${field('Business name', 'name', s.name, 'text', 'placeholder="Lucky Laundromat" autocomplete="organization"')}
         ${field('What you do', 'type', s.type, 'text', 'placeholder="Laundromat"')}
         ${field('Short tagline', 'tagline', s.tagline, 'text', `placeholder="${esc((SS.PRESETS[s.preset] || SS.PRESETS.other).tagline)}"`)}
-        <div class="two">${field('Phone', 'phone', s.phone, 'tel', 'placeholder="(555) 014-2290" autocomplete="tel"')}${field('Email', 'email', s.email, 'email', 'placeholder="hello@shop.com" autocomplete="email"')}</div>
-        ${field('Address', 'address', s.address, 'text', 'placeholder="12 Elm Street, Springfield" autocomplete="street-address"')}
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           ${s.logo ? `<div class="thumb" style="width:64px"><img src="${s.logo}" alt="Your logo"><button type="button" data-act="logo-del" aria-label="Delete logo">×</button></div>` : ''}
           <label class="btn small upload">${s.logo ? 'Change logo' : 'Upload logo'}<input type="file" accept="image/*" data-upload="logo" class="sr"></label>
-        </div>
-      </div>
-      <div class="group"><h2>Style</h2>
-        <div class="field"><span id="theme-label">Colors</span><div id="theme-dd"></div></div>
-        <p class="help">Hover or use the arrow keys in the list to see each one on your site.</p>
-        <div class="seg" role="group" aria-label="Font style">${Object.entries(SS.FONTS).map(([k, f]) => `<button type="button" data-act="font" data-v="${k}" aria-pressed="${s.font === k}">${f.name}</button>`).join('')}</div>
-      </div>
-      <div class="group"><h2>Blocks</h2><p class="help">Switch blocks on, then tap the arrow to edit or move one.</p>${blocks}</div>
+        </div>`)}
+      ${sec('contact', 'Contact', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>', s.phone || 'Phone, email, address', `
+        <div class="two">${field('Phone', 'phone', s.phone, 'tel', 'placeholder="(555) 014-2290" autocomplete="tel"')}${field('Email', 'email', s.email, 'email', 'placeholder="hello@shop.com" autocomplete="email"')}</div>
+        ${field('Address', 'address', s.address, 'text', 'placeholder="12 Elm Street, Springfield" autocomplete="street-address"')}`)}
+      ${sec('blocks', 'Blocks', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>', `${on} on · tap one to edit`, blocks)}
       <div class="rail-copy" id="receipt-copy"></div>`;
     $('#theme-dd').append(SSA11y.dropdown({
       labelledby: 'theme-label', value: s.theme,
@@ -277,12 +289,39 @@
     if (act === 'photo-del') { s.gallery.splice(+b.dataset.i, 1); commit(true); toast('Photo deleted.'); }
     if (act === 'logo-del') { s.logo = ''; commit(true); toast('Logo deleted.'); }
     if (act === 'font') { s.font = b.dataset.v; commit(true); $(`[data-act="font"][data-v="${s.font}"]`)?.focus(); }
+    if (act === 'tpl') { s.template = b.dataset.v; commit(true); $(`[data-act="tpl"][data-v="${s.template}"]`)?.focus(); }
+    if (act === 'looks') openLooks();
   });
+
+  editor.addEventListener('toggle', e => {
+    const d = e.target; if (!d.matches || !d.matches('details.sec')) return;
+    if (d.open) openSecs.add(d.dataset.sec); else openSecs.delete(d.dataset.sec);
+  }, true);
+
+  function openLooks() {
+    const s = SS.current(); if (!s) return;
+    const box = document.createElement('div');
+    box.className = 'scrim looks-scrim';
+    box.innerHTML = `<div class="looks-dlg" role="dialog" aria-modal="true" aria-labelledby="looks-t"><div class="looks-head"><h2 id="looks-t">Pick a look</h2><button class="icon-btn" type="button" data-x aria-label="Close">${X}</button></div><div id="looks-ring"></div></div>`;
+    document.body.append(box);
+    const last = document.activeElement;
+    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); last?.focus?.(); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) close(); });
+    SSRing.mount($('#looks-ring', box), {
+      label: 'Looks for your site', value: s.template || 'classic', pickLabel: 'Use',
+      items: Object.entries(SS.TEMPLATES).map(([k, t]) => ({ key: k, name: t.name, hint: t.hint, html: SSGen.render(s, { template: k, premium: isPremium(), static: true }) })),
+      onPick: k => { s.template = k; close(); commit(true); toast(`${SS.TEMPLATES[k].name} is on.`); },
+    });
+    $('.ring-stage', box).focus();
+  }
 
   /* ---------- sites ---------- */
   function createSite(preset) {
     const site = SS.newSite(preset);
     if (preset !== 'other') site.type = preset[0].toUpperCase() + preset.slice(1);
+    if (pendingTemplate) { site.template = pendingTemplate; pendingTemplate = null; }
     SS.state.sites.push(site); SS.state.currentId = site.id; openBlock = null;
     commit(true);
     $('[data-f="name"]')?.focus();
@@ -300,8 +339,7 @@
     dialog(`<h2>Premium (demo)</h2>
       ${reason ? `<p style="color:var(--ink);font-weight:600">${esc(reason)}</p>` : ''}
       <ul><li>Unlimited websites</li><li>Reviews, photo gallery, booking button and FAQ blocks</li><li>QR code flyer</li><li>No footer badge</li></ul>
-      <p>Planned price: $5 a month. No free trial. Cancel any time.</p>
-      <p class="notice">Premium can't be charged. This is a demo of a future site, hosted on GitHub, so no payment is taken and nothing renews.</p>`,
+      <p>Planned price: $5 a month. No free trial. Cancel any time.</p>`,
       [['Not now'], ['Switch to Premium (demo)', () => { SS.state.plan = 'premium'; commit(true); toast('Premium is on. You can cancel any time in Settings.'); }, 'pri']]);
   }
   function cancelPremium() {
@@ -357,7 +395,6 @@
     const d = dialog(`<h2>Export your site</h2>
       <p>You'll get one HTML file. Upload it to any web host (GitHub Pages and Netlify have free plans) and it just works.</p>
       ${left.length ? `<p class="notice">Left out because they're Pro: ${esc(left.join(', '))}.</p>` : ''}
-      ${isPremium() ? '' : '<p class="help">Free sites have a small "Made with Site Starter" link in the footer.</p>'}
       <p style="margin-top:14px"><button class="btn small" type="button" data-qr>QR flyer <span class="pro">Pro</span></button></p>`,
       [['Copy HTML', () => { navigator.clipboard.writeText(html).then(() => toast('HTML copied.'), () => toast('Your browser blocked copying. Use Download instead.')); }],
        ['Download file', () => {
@@ -435,6 +472,8 @@
   /* ---------- start ---------- */
   if (SS.state.currentId && !SS.current()) SS.state.currentId = SS.state.sites[0]?.id || null;
   const want = new URLSearchParams(location.search).get('preset');
+  const wantTpl = new URLSearchParams(location.search).get('template');
+  if (wantTpl && SS.TEMPLATES[wantTpl]) { if (SS.current()) { SS.current().template = wantTpl; SS.save(); } else pendingTemplate = wantTpl; }
   if (!SS.state.sites.length && want && SS.PRESETS[want]) createSite(want);
   if (!saveText) setSaveState(SS.state.sites.length ? 'Saved in this browser' : 'Nothing saved yet');
   renderEditor(); renderTopbar(); renderReceipts(); updatePreview();

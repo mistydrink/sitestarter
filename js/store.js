@@ -30,6 +30,15 @@
     mono:   { name: 'Black and white', bg: '#F4F4F4', card: '#FFFFFF', ink: '#111111', muted: '#444444', accent: '#5E5E5E', onAccent: '#FFFFFF', dark: '#000000', onDark: '#FFFFFF', good: '#444444', bad: '#000000', hint: 'No color: achromatopsia, achromatomaly' },
   };
 
+  const TEMPLATES = {
+    glass:     { name: 'Liquid glass', hint: 'Frosted cards over a soft glow' },
+    poster:    { name: 'Poster',       hint: 'Giant type, loud color blocks' },
+    bento:     { name: 'Bento',        hint: 'Tiles of every size, like a menu board' },
+    editorial: { name: 'Editorial',    hint: 'Big serif headline, magazine rules' },
+    dusk:      { name: 'Dusk',         hint: 'Calm gradient, soft 3D cards' },
+    classic:   { name: 'Classic',      hint: 'Clean and simple' },
+  };
+
   const FONTS = {
     modern:  { name: 'Modern',  head: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', body: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
     classic: { name: 'Classic', head: 'Georgia, "Times New Roman", serif', body: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
@@ -37,11 +46,11 @@
   };
 
   const PRESETS = {
-    barber:     { tagline: 'Fresh fades on Main Street', services: [['Haircut', '$25'], ['Beard trim', '$15'], ['Hot towel shave', '$30']], about: 'Classic cuts and clean fades in a friendly neighborhood shop.', faq: [['Do I need an appointment?', 'Walk-ins are welcome, but booking means no wait.']] },
-    bakery:     { tagline: 'Warm bread every morning on Oak Street', services: [['Sourdough loaf', '$7'], ['Croissant', '$3.50'], ['Custom cake', 'from $45']], about: 'Fresh bread and pastries baked every morning.', faq: [['Do you take custom orders?', 'Yes, with 48 hours notice.']] },
-    plumber:    { tagline: 'Leaks fixed fast, all over town', services: [['Leak repair', 'from $90'], ['Drain cleaning', 'from $120'], ['Water heater install', 'Call for a quote']], about: 'Licensed, local and on time.', faq: [['Do you do emergencies?', 'Yes. Call us any time.']] },
-    laundromat: { tagline: 'Wash, dry and fold on Elm Street', services: [['Wash and fold, per lb', '$1.75'], ['Comforter', '$18'], ['Dry cleaning', 'from $6']], about: 'Clean machines, free Wi-Fi and same-day wash and fold.', faq: [['Is there parking?', 'Yes, free parking out front.']] },
-    other:      { tagline: 'One line about what you do', services: [['Your first service', '$0']], about: '', faq: [] },
+    barber:     { cta: 'Book a chair', tagline: 'Fresh fades on Main Street', services: [['Haircut', '$25'], ['Beard trim', '$15'], ['Hot towel shave', '$30']], about: 'Classic cuts and clean fades in a friendly neighborhood shop.', faq: [['Do I need an appointment?', 'Walk-ins are welcome, but booking means no wait.']] },
+    bakery:     { cta: 'Call to order', tagline: 'Warm bread every morning on Oak Street', services: [['Sourdough loaf', '$7'], ['Croissant', '$3.50'], ['Custom cake', 'from $45']], about: 'Fresh bread and pastries baked every morning.', faq: [['Do you take custom orders?', 'Yes, with 48 hours notice.']] },
+    plumber:    { cta: 'Call a plumber', tagline: 'Leaks fixed fast, all over town', services: [['Leak repair', 'from $90'], ['Drain cleaning', 'from $120'], ['Water heater install', 'Call for a quote']], about: 'Licensed, local and on time.', faq: [['Do you do emergencies?', 'Yes. Call us any time.']] },
+    laundromat: { cta: 'Call the shop', tagline: 'Wash, dry and fold on Elm Street', services: [['Wash and fold, per lb', '$1.75'], ['Comforter', '$18'], ['Dry cleaning', 'from $6']], about: 'Clean machines, free Wi-Fi and same-day wash and fold.', faq: [['Is there parking?', 'Yes, free parking out front.']] },
+    other:      { cta: 'Call us', tagline: 'One line about what you do', services: [['Your first service', '$0']], about: '', faq: [] },
   };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -52,7 +61,7 @@
       id: uid(), created: Date.now(),
       name: '', type: '', tagline: '', phone: '', email: '', address: '', siteUrl: '', logo: '',
       preset,
-      theme: 'coral', font: 'modern',
+      theme: 'coral', font: 'modern', template: 'glass',
       blocks: BLOCKS.map(b => ({ id: b.id, on: !b.pro })),
       services: p.services.map(([name, price]) => ({ name, price })),
       hours: DAYS.map((d, i) => ({ day: d, closed: i === 6, open: '09:00', close: '17:00' })),
@@ -93,7 +102,7 @@
   }
 
   window.SS = {
-    KEY, DAYS, BLOCKS, THEMES, FONTS, PRESETS,
+    KEY, DAYS, BLOCKS, THEMES, FONTS, PRESETS, TEMPLATES,
     get state() { return state; },
     get saveError() { return saveError; },
     newSite, save, current, deleteEverything, uid,
