@@ -55,7 +55,7 @@
       b.onclick = () => { if (fn && fn(close) === false) return; close(); };
       box.querySelector('.row-btns').append(b);
     });
-    s.addEventListener('click', e => { if (e.target === s) close(); });
+    s.addEventListener('click', e => { if (e.target === s && e.detail < 2) close(); });
     document.addEventListener('keydown', onKey);
     document.body.append(s);
     (box.querySelector('input,textarea,select') || box.querySelector('.row-btns button:last-child')).focus();
@@ -155,6 +155,7 @@
   }
 
   apply();
+  document.addEventListener('touchstart', () => {}, { passive: true });
   document.addEventListener('click', e => { if (e.target.closest('[data-a11y]')) open(); });
   window.addEventListener('pageshow', e => { if (e.persisted) { prefs = read(); apply(); } });
   window.SSA11y = { KEY, open, reset, dialog, dropdown };

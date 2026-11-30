@@ -83,10 +83,12 @@
     function call({ name, phone, status }) {
       timers.forEach(clearTimeout); timers = [];
       const initials = String(name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const open = /^closes/i.test(status || '');
+      const st = String(status || ''), open = /^open/i.test(st);
+      const rest = st.split('·')[1] ? st.split('·')[1].trim() : '';
+      const when = open ? (rest ? ` We ${rest.replace(/^closes\s*/i, 'close at ')}.` : '') : (/^opens/i.test(st) ? ` We ${st.replace(/^opens\s+/i, 'open ')}.` : '');
       const lines = [
         `${name}, how can I help?`,
-        open ? `Yes, we're open right now. ${status}.` : `We're closed right now. ${status || 'Call back soon'}.`,
+        (open ? "Yes, we're open right now." : "We're closed right now.") + when,
         'Great, see you soon!',
       ];
       callEl.innerHTML = `

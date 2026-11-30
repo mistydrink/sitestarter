@@ -1,6 +1,26 @@
 # Site Starter: design system (MASTER)
 
-Direction: **Snap-together blocks.** The hero shows a real generated site. Page sections are open, and only things you can act on get a box. Contact is never hidden.
+Direction: **Snap-together blocks.** The hero shows a real generated site. Page sections are open, and only things you can act on get a box, except bento tiles. Contact is never hidden.
+
+## Looks, references and voice
+
+- Two looks only: **bento grid** and **giant type**.
+- Landing layout: stripe.com (uneven tiles, clear hierarchy). Editor: linear.app (quiet neutrals, tight consistent controls, one obvious primary). Exported sites: muji.com (type and spacing do the work, restrained color).
+- Voice: plain talk from someone who helps local shops. Concrete facts, no slogans or filler.
+
+## Bento
+
+- Tiles are different sizes and hold real content from the labeled example site: live status, call button, exported file size (measured, never typed in), price list and the reviews rule.
+- No placeholder shapes, icon cards, eyebrows or numbered steps.
+- Without JavaScript every tile shows truthful static text.
+
+## Motion
+
+- Under 300ms, ease-out, transform and opacity only for movement. Color fades are allowed on hover and theme preview.
+- Bento tiles enter once from scale .97 and opacity 0, 70ms apart. Only JavaScript sets the starting state.
+- Buttons scale to .97 when pressed (150ms).
+- Hover effects only inside `@media (hover: hover) and (pointer: fine)`. Focus and open states are separate rules.
+- Toasts pause while hovered and while the tab is hidden.
 
 ## Color tokens
 
@@ -41,13 +61,16 @@ Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates ope
 ## Type
 
 - **Outfit** (700, 800) for headings, **Atkinson Hyperlegible Next** for body, **Atkinson Hyperlegible Mono** for receipts.
+- Fonts are self-hosted in `css/fonts/` (OFL licenses beside them).
 - Sizes are in rem (16px = 1rem) so the text size setting scales them. Borders, radii and touch targets stay in px. Inputs are at least 1rem so phones don't zoom in.
 - Generated sites keep their own system fonts and sizes.
+- Prices and hours use tabular figures.
 
 ## Shape
 
 - Page sections have no card. Separate them with space or a 2px ink rule.
-- Interactive objects (editor blocks, presets, pricing) get an 18px radius and a 2px border.
+- Presets and pricing get an 18px radius and a 2px border. Editor blocks get a 14px radius and a 1px border.
+- Bento tiles get a 24px radius and no border.
 - Radius: 14px for inputs, 16px for buttons, 999px for chips.
 - Depth is flat. Only toasts get a shadow.
 
@@ -59,7 +82,8 @@ Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates ope
 
 ## Rules
 
-- **One coral button per screen.** In the editor's top bar it's Export site.
+- **One coral button per screen.** In the editor's top bar it's Export site. On the landing page it's "Build mine free": in the hero, then in the sticky nav once the hero button scrolls away.
+- On exported sites the accent belongs to the call button (hero and pinned bar). Directions and booking are outlined.
 - **Touch targets are at least 44px.** Switches are 52×32, with a 44px tall row around them.
 - **Status always has a shape, glyph or word**, never color alone.
 - **Pro** always shows as the ★ star plus the word "Pro".

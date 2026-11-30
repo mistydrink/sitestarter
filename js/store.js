@@ -8,7 +8,7 @@
     { id: 'header',   name: 'Header',        pro: false, fixed: true,  desc: 'Your name, what you do and where.' },
     { id: 'call',     name: 'Call button',   pro: false, fixed: true,  desc: 'Always on, so customers can always reach you.' },
     { id: 'services', name: 'Price list',    pro: false, desc: 'What you offer and what it costs.' },
-    { id: 'hours',    name: 'Hours',         pro: false, desc: 'Shows "Open now" automatically.' },
+    { id: 'hours',    name: 'Hours',         pro: false, desc: 'Shows if you\'re open and when that changes.' },
     { id: 'about',    name: 'About',         pro: false, desc: 'A few lines about you.' },
     { id: 'map',      name: 'Map',           pro: false, desc: 'Your address with a directions link.' },
     { id: 'reviews',  name: 'Reviews',       pro: true,  desc: 'Real reviews from real customers.' },
@@ -53,6 +53,8 @@
     other:      { cta: 'Call us', tagline: 'One line about what you do', services: [['Your first service', '$0']], about: '', faq: [] },
   };
 
+  const callWords = preset => (Object.hasOwn(PRESETS, preset) ? PRESETS[preset] : PRESETS.other).cta;
+
   const uid = () => Math.random().toString(36).slice(2, 10);
 
   function newSite(preset = 'other') {
@@ -88,6 +90,12 @@
   let state = load();
   let saveError = null;
 
+  function reload() {
+    const keep = state.currentId;
+    state = load();
+    if (state.sites.some(s => s.id === keep)) state.currentId = keep;
+  }
+
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); saveError = null; return true; }
     catch (e) { saveError = e; return false; }
@@ -105,7 +113,7 @@
     KEY, DAYS, BLOCKS, THEMES, FONTS, PRESETS, TEMPLATES,
     get state() { return state; },
     get saveError() { return saveError; },
-    newSite, save, current, deleteEverything, uid,
+    newSite, save, reload, current, deleteEverything, uid, callWords,
     blockInfo: id => BLOCKS.find(b => b.id === id),
     // Where "Made with Site Starter" links to. Change this once the site is live.
     HOME_URL: 'https://mistydrink.github.io/sitestarter/',
