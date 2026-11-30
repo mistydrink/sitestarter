@@ -26,6 +26,7 @@
     SETTINGS.forEach(([k]) => { if (prefs[k]) d[k] = prefs[k]; else delete d[k]; });
   }
   function save() {
+    setTimeout(() => document.dispatchEvent(new CustomEvent('ss-a11y')));
     try {
       if (Object.keys(prefs).length) localStorage.setItem(KEY, JSON.stringify(prefs));
       else localStorage.removeItem(KEY);

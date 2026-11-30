@@ -138,7 +138,13 @@ footer a, footer button { display: inline-flex; align-items: center; min-height:
   var site = SS.newSite('laundromat');
   Object.assign(site, { name: 'Lucky Laundromat', type: 'Laundromat', tagline: SS.PRESETS.laundromat.tagline, phone: '(555) 014-2290', address: '12 Elm Street', template: 'glass' });
   var THEME_FOR = { '': 'green', dark: 'dark', midnight: 'midnight' };
-  site.theme = THEME_FOR[SSA11y.theme()] || 'green';
+  function demoTheme() {
+    var cs = getComputedStyle(document.documentElement), v = function (k) { return cs.getPropertyValue(k).trim(); };
+    var base = SS.THEMES[THEME_FOR[SSA11y.theme()] || 'green'];
+    SS.THEMES._demo = Object.assign({}, base, { accent: v('--accent'), onAccent: v('--on-accent'), good: v('--success'), bad: v('--danger') });
+    site.theme = '_demo';
+  }
+  demoTheme();
   site.hours.forEach(function (h) { h.closed = false; h.open = '07:00'; h.close = '21:00'; });
   var html = SSGen.render(site, { demo: true });
   var phone = SSPhone.mount(document.getElementById('phone'), { html: html, title: 'Lucky Laundromat website' });
@@ -151,8 +157,10 @@ footer a, footer button { display: inline-flex; align-items: center; min-height:
     onChange: function (k) { if (k !== shown) { shown = k; phone.setSkin(SSGen.skin(site, { template: k, demo: true })); } },
     onPick: function (k) { location.href = 'app.html?template=' + encodeURIComponent(k); },
   });
-  document.addEventListener('ss-theme', function (e) {
-    site.theme = THEME_FOR[e.detail] || 'green';
+  var lastKey = '';
+  document.addEventListener('ss-a11y', function () {
+    demoTheme();
+    var key = JSON.stringify(SS.THEMES._demo); if (key === lastKey) return; lastKey = key;
     phone.setSkin(SSGen.skin(site, { template: shown, demo: true }));
     keys.forEach(function (k) { ring.setHtml(k, SSGen.render(site, { template: k, static: true })); });
   });
