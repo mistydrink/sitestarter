@@ -18,6 +18,7 @@
   ];
 
   const THEMES = {
+    green:  { name: 'Green',  bg: '#F1F6F3', card: '#FFFFFF', ink: '#10201A', muted: '#45584E', accent: '#34C77B', onAccent: '#10201A', dark: '#10201A', onDark: '#FFFFFF' },
     coral:  { name: 'Coral',  bg: '#F3F4F6', card: '#FFFFFF', ink: '#121417', muted: '#4B5160', accent: '#FF5A36', onAccent: '#121417', dark: '#121417', onDark: '#FFFFFF' },
     ocean:  { name: 'Ocean',  bg: '#EFF4FB', card: '#FFFFFF', ink: '#0F172A', muted: '#475569', accent: '#2563EB', onAccent: '#FFFFFF', dark: '#0F172A', onDark: '#FFFFFF' },
     forest: { name: 'Forest', bg: '#F0F5F1', card: '#FFFFFF', ink: '#12241A', muted: '#45584C', accent: '#15803D', onAccent: '#FFFFFF', dark: '#12241A', onDark: '#FFFFFF' },
@@ -63,7 +64,7 @@
       id: uid(), created: Date.now(),
       name: '', type: '', tagline: '', phone: '', email: '', address: '', siteUrl: '', logo: '',
       preset,
-      theme: 'coral', font: 'modern', template: 'glass',
+      theme: 'green', font: 'modern', template: 'glass',
       blocks: BLOCKS.map(b => ({ id: b.id, on: !b.pro })),
       services: p.services.map(([name, price]) => ({ name, price })),
       hours: DAYS.map((d, i) => ({ day: d, closed: i === 6, open: '09:00', close: '17:00' })),
