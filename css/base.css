@@ -3,7 +3,7 @@
 @font-face { font-family: "Atkinson Hyperlegible Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/atkinson-hyperlegible-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree.woff") format("woff");  }
+@font-face { font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/young-serif.woff") format("woff");  }
 :root {
   --bg: #EEF0F3;
   --card: #FFFFFF;
@@ -23,16 +23,16 @@
   --accent-on-dark: #34C77B;
   --note-bg: #E7F7EE;
   --note-ink: #0D4A2B;
-  --head: "Figtree", system-ui, sans-serif;
+  --head: "Young Serif", Georgia, serif;
   --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
   --r-obj: 18px;
   --r-ctl: 14px;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 80px; }
+html { scroll-padding-top: 80px; font-synthesis: none; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
-h1, h2, h3 { font-family: var(--head); line-height: 1.05; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--head); font-weight: 400; line-height: 1.08; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a, button, input, select, summary { touch-action: manipulation; }
@@ -44,7 +44,7 @@ a, button, input, select, summary { touch-action: manipulation; }
 main:focus { outline: none; }
 
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
-.logo-mark { order: -1; display: flex; align-items: center; gap: 10px; min-width: 44px; min-height: 44px; text-decoration: none; font: 800 1.3125rem var(--head); }
+.logo-mark { order: -1; display: flex; align-items: center; gap: 10px; min-width: 44px; min-height: 44px; text-decoration: none; font: 400 1.3125rem var(--head); }
 .logo-grid { display: grid; grid-template-columns: repeat(2, 11px); gap: 3px; }
 .logo-grid span { height: 11px; border-radius: 3px; background: var(--ink); }
 .logo-grid span:nth-child(2), .logo-grid span:nth-child(3) { background: var(--accent); }
@@ -181,3 +181,9 @@ html[data-theme][data-contrast="more"] { --muted: var(--ink); --subtle: #D3D8E2;
 html[data-theme] .switch { background: #4A5060; }
 html[data-theme] .scrim { background: rgba(0,0,0,.6); }
 html[data-theme] .switch[aria-checked="true"]::after { background: var(--on-ink); color: var(--ink); }
+
+.theme-sw { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--line-strong); border-radius: 12px; }
+.theme-sw button { width: 36px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s ease-out, color .15s ease-out, transform .15s ease-out; }
+.theme-sw button:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .theme-sw button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); } }
+.theme-sw button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }

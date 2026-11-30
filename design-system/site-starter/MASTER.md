@@ -60,7 +60,7 @@ Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates ope
 
 ## Type
 
-- **Figtree** (700–900) for headings, **Atkinson Hyperlegible Next** for body, **Atkinson Hyperlegible Mono** for receipts.
+- **Young Serif** (regular only, no faux bold) for headings, **Atkinson Hyperlegible Next** for body, **Atkinson Hyperlegible Mono** for receipts.
 - Fonts are self-hosted in `css/fonts/` (OFL licenses beside them).
 - Sizes are in rem (16px = 1rem) so the text size setting scales them. Borders, radii and touch targets stay in px. Inputs are at least 1rem so phones don't zoom in.
 - Generated sites keep their own system fonts and sizes.

@@ -19,6 +19,8 @@
 
   const THEMES = {
     green:  { name: 'Green',  bg: '#F1F6F3', card: '#FFFFFF', ink: '#10201A', muted: '#45584E', accent: '#34C77B', onAccent: '#10201A', dark: '#10201A', onDark: '#FFFFFF' },
+    dark:   { name: 'Dark',   bg: '#15171C', card: '#1E2127', ink: '#EDEFF3', muted: '#B3B8C3', accent: '#34C77B', onAccent: '#10201A', dark: '#0B0D10', onDark: '#FFFFFF' },
+    midnight: { name: 'Midnight', bg: '#070A12', card: '#0E1424', ink: '#E4E9F6', muted: '#A0AAC4', accent: '#34C77B', onAccent: '#10201A', dark: '#03050A', onDark: '#FFFFFF' },
     coral:  { name: 'Coral',  bg: '#F3F4F6', card: '#FFFFFF', ink: '#121417', muted: '#4B5160', accent: '#FF5A36', onAccent: '#121417', dark: '#121417', onDark: '#FFFFFF' },
     ocean:  { name: 'Ocean',  bg: '#EFF4FB', card: '#FFFFFF', ink: '#0F172A', muted: '#475569', accent: '#2563EB', onAccent: '#FFFFFF', dark: '#0F172A', onDark: '#FFFFFF' },
     forest: { name: 'Forest', bg: '#F0F5F1', card: '#FFFFFF', ink: '#12241A', muted: '#45584C', accent: '#15803D', onAccent: '#FFFFFF', dark: '#12241A', onDark: '#FFFFFF' },

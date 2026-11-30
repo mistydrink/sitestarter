@@ -134,7 +134,7 @@
       });
     };
     const d = dialog(`<h2>Accessibility</h2>
-      ${SETTINGS.map(s => `<div class="a11y-row"><div><b id="a11y-${s[0]}">${s[1]}</b></div>${control(s)}</div>`).join('')}`,
+      ${SETTINGS.filter(s => s[0] !== 'theme').map(s => `<div class="a11y-row"><div><b id="a11y-${s[0]}">${s[1]}</b></div>${control(s)}</div>`).join('')}`,
       [['Reset', () => { reset(); sync(); return false; }], ['Done', null, 'dark']]);
     el = d.el;
     colors = dropdown({
@@ -155,9 +155,36 @@
     el.querySelector('.dd-btn').focus();
   }
 
+  const ICONS = {
+    '': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+    dark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    midnight: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 4.7L18.5 8.5l-4.7 1.8L12 15l-1.8-4.7L5.5 8.5l4.7-1.8z"/><path d="M18.5 14l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/><path d="M6 15.5l.7 1.8 1.8.7-1.8.7L6 20.5l-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+  };
+  const NAMES = { '': 'Light', dark: 'Dark', midnight: 'Midnight' };
+  function setTheme(v) {
+    if (v) prefs.theme = v; else delete prefs.theme;
+    save(); apply(); paintSwitches();
+    document.dispatchEvent(new CustomEvent('ss-theme', { detail: v || '' }));
+  }
+  function paintSwitches() {
+    document.querySelectorAll('.theme-sw button').forEach(b => b.setAttribute('aria-pressed', (prefs.theme || '') === b.dataset.t));
+  }
+  function mountSwitches() {
+    document.querySelectorAll('.a11y-btn[data-a11y]').forEach(btn => {
+      if (btn.nextElementSibling && btn.nextElementSibling.classList.contains('theme-sw')) return;
+      const g = document.createElement('div');
+      g.className = 'theme-sw'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Theme');
+      g.innerHTML = Object.keys(NAMES).map(k => `<button type="button" data-t="${k}" aria-label="${NAMES[k]} theme" title="${NAMES[k]}">${ICONS[k]}</button>`).join('');
+      g.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTheme(b.dataset.t); });
+      btn.after(g);
+    });
+    paintSwitches();
+  }
+
   apply();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSwitches); else mountSwitches();
   document.addEventListener('touchstart', () => {}, { passive: true });
   document.addEventListener('click', e => { if (e.target.closest('[data-a11y]')) open(); });
-  window.addEventListener('pageshow', e => { if (e.persisted) { prefs = read(); apply(); } });
-  window.SSA11y = { KEY, open, reset, dialog, dropdown };
+  window.addEventListener('pageshow', e => { if (e.persisted) { prefs = read(); apply(); paintSwitches(); } });
+  window.SSA11y = { KEY, open, reset, dialog, dropdown, theme: () => prefs.theme || '', setTheme };
 })();
