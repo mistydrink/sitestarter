@@ -17,7 +17,7 @@ Open `index.html` for the landing page or `app.html` for the editor. There's no 
 - **Color schemes:** site themes for red, green, blue-yellow and total color blindness, previewed on your site as you hover.
 - **Accessibility panel:** on every page. A color scheme for each kind of color blindness, contrast, text size, readable spacing, underlined links and reduced motion, saved in your browser. It changes Site Starter only, not the sites you make.
 - **Export:** downloads one standalone `.html` file with no outside fonts, scripts, cookies or trackers. The top button is worded for the trade (for example "Book a chair" or "Call to order").
-- **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium (planned at $5/month; it **can't be charged** in this demo) adds unlimited sites, Pro blocks, the QR code flyer and no badge.
+- **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium (planned at $5/month; it **can't be charged** in this demo) adds 4 sites, Pro blocks, the QR code flyer and no badge.
 
 ## Files
 

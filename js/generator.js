@@ -33,17 +33,18 @@ body.t-glass::before{background:radial-gradient(60% 50% at 12% 8%,color-mix(in s
 .t-glass .hero h1{font-size:clamp(34px,9vw,78px);letter-spacing:-.04em}
 .t-glass .tile{background:color-mix(in srgb,var(--card) 58%,transparent);border:1px solid color-mix(in srgb,#fff 65%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 #fff inset,0 20px 40px -28px rgba(0,0,0,.3)}
 .t-glass .callbar{backdrop-filter:blur(10px)}`,
-    poster: `
-.t-poster .wrap{padding-top:0}
-.t-poster .hero{border-radius:0 0 36px 36px;margin:0 -16px;background:var(--accent);color:var(--on-accent);min-height:72vh;align-content:end;padding:clamp(28px,6vw,64px)}
-.t-poster .hero :focus-visible{outline-color:var(--on-accent);box-shadow:0 0 0 7px var(--accent)}
-.t-poster .hero h1{font-size:clamp(40px,12vw,168px);line-height:.86;letter-spacing:-.05em;text-transform:uppercase;font-weight:900;overflow-wrap:break-word}
-.t-poster .hero p{font-size:20px;font-weight:600;opacity:1}
-.t-poster .hero .btn{background:var(--dark);color:var(--on-dark)}
-.t-poster .grid{gap:0;margin-top:28px;border-top:3px solid var(--ink)}
-.t-poster .tile{background:none;border-radius:0;border-bottom:3px solid var(--ink);padding:28px 4px}
-.t-poster .tile h2{font-size:clamp(30px,5vw,48px);text-transform:uppercase;letter-spacing:-.03em;font-weight:900}
-.t-poster .callbar{border-radius:18px;background:var(--dark);color:var(--on-dark)}`,
+    awning: `
+.t-awning .wrap{padding-top:0}
+.t-awning .hero{position:relative;margin:0 -16px;border-radius:0 0 28px 28px;padding:clamp(96px,14vw,128px) clamp(22px,6vw,64px) clamp(28px,6vw,56px);background:var(--card);color:var(--ink);box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+.t-awning .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;background:repeating-linear-gradient(90deg,var(--accent) 0 44px,color-mix(in srgb,var(--accent) 18%,var(--card)) 44px 88px);-webkit-mask:radial-gradient(22px at 22px 100%,#0000 98%,#000) 0 0/44px 100%;mask:radial-gradient(22px at 22px 100%,#0000 98%,#000) 0 0/44px 100%}
+.t-awning .hero::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--dark)}
+.t-awning .hero :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 7px var(--card)}
+.t-awning .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(38px,8vw,84px);line-height:1.02;letter-spacing:-.01em}
+.t-awning .hero p{opacity:.8}
+.t-awning .grid{margin-top:18px;gap:16px}
+.t-awning .tile{border-radius:18px;border:2px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.t-awning .tile h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;display:flex;align-items:center;gap:10px}
+.t-awning .tile h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}`,
     bento: `
 .t-bento .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));grid-auto-flow:dense;gap:12px;margin-top:12px}
 .t-bento .hero{border-radius:32px;min-height:340px;align-content:end}
@@ -57,16 +58,25 @@ body.t-glass::before{background:radial-gradient(60% 50% at 12% 8%,color-mix(in s
 .t-bento .tile:nth-child(5n+4) .row{border-color:color-mix(in srgb,var(--on-dark) 20%,transparent)}
 .t-bento .tile:nth-child(5n+4) .note{color:inherit;opacity:.75}
 @media(max-width:560px){.t-bento .tile:nth-child(3n+1){grid-column:auto}}`,
-    editorial: `
-.t-editorial h1,.t-editorial h2{font-family:Georgia,"Times New Roman",serif;font-weight:400}
-.t-editorial .hero{background:none;color:var(--ink);padding:48px 0 32px;border-bottom:1px solid var(--ink);border-radius:0}
-.t-editorial .hero :focus-visible{outline-color:var(--ink);box-shadow:none}
-.t-editorial .hero h1{font-size:clamp(44px,11vw,132px);line-height:.92;letter-spacing:-.035em}
-.t-editorial .hero p{font-size:clamp(18px,2.4vw,24px);font-style:italic;max-width:30ch}
-.t-editorial .grid{gap:0 40px;margin-top:0}
-.t-editorial .tile{background:none;border-radius:0;padding:28px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
-.t-editorial .tile h2{font-size:clamp(28px,4vw,40px);font-style:italic}
-.t-editorial .row b{font-variant-numeric:tabular-nums}`,
+    chalk: `
+body.t-chalk{--board:color-mix(in srgb,var(--dark) 78%,#1d3326);--chalk:#F1ECE0;background:var(--board);color:var(--chalk)}
+.t-chalk .hero,.t-chalk .tile{background:none;color:var(--chalk);border:2px dashed color-mix(in srgb,var(--chalk) 45%,transparent);border-radius:20px}
+.t-chalk .hero{text-align:center;justify-items:center;padding:clamp(32px,7vw,64px) clamp(20px,5vw,48px)}
+.t-chalk .hero :focus-visible{outline-color:var(--chalk);box-shadow:none}
+.t-chalk h1,.t-chalk h2{font-family:"Segoe Print","Bradley Hand","Marker Felt","Comic Sans MS",cursive;font-weight:400}
+.t-chalk .hero h1{font-size:clamp(40px,9vw,92px);line-height:1.05;letter-spacing:.01em}
+.t-chalk .hero p{opacity:.85}
+.t-chalk .hero .btn{justify-self:center}
+.t-chalk .tile h2{text-align:center;font-size:30px;margin-bottom:18px}
+.t-chalk .tile h2::after{content:"";display:block;width:60px;height:3px;margin:10px auto 0;border-radius:3px;background:var(--accent)}
+.t-chalk .row{border-bottom:0;align-items:baseline;gap:8px}
+.t-chalk .row span{flex:none;max-width:60%}
+.t-chalk .row::after{content:"";order:1;flex:1;border-bottom:2px dotted color-mix(in srgb,var(--chalk) 40%,transparent);transform:translateY(-4px)}
+.t-chalk .row b{order:2;color:var(--accent)}
+.t-chalk .label,.t-chalk .note,.t-chalk .empty,.t-chalk footer{color:color-mix(in srgb,var(--chalk) 70%,transparent)}
+.t-chalk details{border-color:color-mix(in srgb,var(--chalk) 25%,transparent)}
+.t-chalk .btn.alt{color:var(--chalk);border-color:var(--chalk)}
+.t-chalk :focus-visible{outline-color:var(--chalk);box-shadow:none}`,
     dusk: `
 body.t-dusk::before{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 18%,var(--bg)) 0%,var(--bg) 45%,color-mix(in srgb,var(--dark) 12%,var(--bg)) 100%)}
 .t-dusk .hero{background:linear-gradient(140deg,color-mix(in srgb,var(--dark) 92%,var(--accent)) 0%,color-mix(in srgb,var(--dark) 70%,var(--accent)) 100%);border-radius:36px;box-shadow:0 40px 80px -40px color-mix(in srgb,var(--dark) 80%,transparent)}
@@ -202,7 +212,8 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
   function render(s, opts = {}) {
     const t = SS.THEMES[s.theme] || SS.THEMES.coral;
     const f = SS.FONTS[s.font] || SS.FONTS.modern;
-    const tpl = TPL_CSS[opts.template || s.template] !== undefined ? (opts.template || s.template) : 'classic';
+    const want = { poster: 'awning', editorial: 'chalk' }[opts.template || s.template] || opts.template || s.template;
+    const tpl = TPL_CSS[want] !== undefined ? want : 'classic';
     const name = s.name || (opts.preview ? 'Your business name' : 'Our business');
     const tel = telHref(s.phone);
     const sub = [s.type, s.address].filter(Boolean).map(esc).join(' · ');
@@ -284,7 +295,8 @@ on(W,'message',function(e){if(e.source!==parent||!e.data||e.data.ss!=='skin')ret
 
   function skin(s, opts = {}) {
     const t = SS.THEMES[s.theme] || SS.THEMES.coral, f = SS.FONTS[s.font] || SS.FONTS.modern;
-    const tpl = TPL_CSS[opts.template || s.template] !== undefined ? (opts.template || s.template) : 'classic';
+    const want = { poster: 'awning', editorial: 'chalk' }[opts.template || s.template] || opts.template || s.template;
+    const tpl = TPL_CSS[want] !== undefined ? want : 'classic';
     return { css: css(t, f, opts.preview, tpl, opts), cls: 't-' + tpl };
   }
 

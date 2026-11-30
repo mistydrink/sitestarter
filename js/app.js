@@ -163,9 +163,7 @@
 
   /* ---------- top bar ---------- */
   function renderTopbar() {
-    const pick = $('#site-pick');
-    pick.innerHTML = SS.state.sites.map(s => `<option value="${s.id}"${s.id === SS.state.currentId ? ' selected' : ''}>${esc(s.name || 'Untitled site')}</option>`).join('') || '<option>No sites yet</option>';
-    pick.disabled = !SS.state.sites.length;
+    renderSiteMenu();
     const chip = $('#plan-chip');
     chip.textContent = isPremium() ? '★ Premium (demo)' : 'Free plan';
     chip.classList.toggle('premium', isPremium());
@@ -439,19 +437,66 @@
     commit(true);
     $('[data-f="name"]')?.focus();
   }
-  $('#new-site').addEventListener('click', () => {
-    if (!isPremium() && SS.state.sites.length >= 1) { upgrade('The Free plan includes 1 website.'); return; }
+  const SLOTS = { free: 1, premium: 4 };
+  const slots = () => SLOTS[isPremium() ? 'premium' : 'free'];
+  function newSiteFlow() {
+    if (SS.state.sites.length >= slots()) {
+      if (!isPremium()) upgrade('Free includes 1 website. Premium has room for 4.');
+      else toast('All 4 Premium slots are in use. Delete a site in Settings to free one.');
+      return;
+    }
     const d = dialog(`<h2>New site</h2><p>What kind of business is it?</p>${presetPicker()}`, [['Cancel']]);
     d.el.addEventListener('click', e => { const p = e.target.closest('[data-preset]'); if (p) { d.close(); createSite(p.dataset.preset); } });
+  }
+  const sdd = $('#site-dd');
+  let sddOpen = false;
+  function renderSiteMenu() {
+    const cur = SS.current(), used = SS.state.sites.length, cap = slots();
+    const rows = SS.state.sites.map((x, i) => `<li role="menuitemradio" tabindex="-1" aria-checked="${x.id === SS.state.currentId}" data-site="${x.id}" style="--i:${i}"><span class="sdd-dot" style="--c:${esc((SS.THEMES[x.theme] || SS.THEMES.green).accent)}"></span><span class="sdd-name">${esc(x.name || 'Untitled site')}</span><span class="sdd-tick" aria-hidden="true">✓</span></li>`);
+    for (let i = used; i < 4; i++) {
+      rows.push(i < cap
+        ? `<li role="menuitem" tabindex="-1" data-new class="sdd-empty" style="--i:${i}"><span class="sdd-plus" aria-hidden="true">+</span><span class="sdd-name">New site</span></li>`
+        : `<li role="menuitem" tabindex="-1" data-up class="sdd-lock" style="--i:${i}"><span class="sdd-plus" aria-hidden="true">★</span><span class="sdd-name">Slot ${i + 1}</span><span class="pro">Pro</span></li>`);
+    }
+    sdd.innerHTML = `<button type="button" class="sdd-btn" aria-haspopup="menu" aria-expanded="${sddOpen}"><span class="sdd-dot" style="--c:${esc(cur ? (SS.THEMES[cur.theme] || SS.THEMES.green).accent : 'var(--line-strong)')}"></span><span class="sdd-name">${esc(cur ? cur.name || 'Untitled site' : 'No site yet')}</span><span class="sdd-count">${used}/${cap}</span><span class="sdd-chev" aria-hidden="true"></span></button>${sddOpen ? `<ul class="sdd-list" role="menu" aria-label="Your sites">${rows.join('')}</ul>` : ''}`;
+  }
+  function openSites(focusFirst) {
+    sddOpen = true; renderSiteMenu();
+    const items = $$('.sdd-list li', sdd);
+    (items.find(li => li.getAttribute('aria-checked') === 'true') || items[0])?.focus({ preventScroll: true });
+  }
+  function closeSites(refocus) {
+    if (!sddOpen) return;
+    const list = $('.sdd-list', sdd);
+    sddOpen = false; $('.sdd-btn', sdd).setAttribute('aria-expanded', 'false');
+    const done = () => { renderSiteMenu(); if (refocus) $('.sdd-btn', sdd).focus(); };
+    if (!list || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce') return done();
+    list.classList.add('out'); setTimeout(done, 120);
+  }
+  sdd.addEventListener('click', e => {
+    if (e.target.closest('.sdd-btn')) { sddOpen ? closeSites(true) : openSites(); return; }
+    const li = e.target.closest('li'); if (!li) return;
+    if (li.dataset.site) { const changed = li.dataset.site !== SS.state.currentId; SS.state.currentId = li.dataset.site; closeSites(true); if (changed) { openBlock = null; commit(true); } }
+    else if ('new' in li.dataset) { closeSites(false); newSiteFlow(); }
+    else if ('up' in li.dataset) { closeSites(false); upgrade('Premium has room for 4 websites.'); }
   });
-  $('#site-pick').addEventListener('change', e => { SS.state.currentId = e.target.value; openBlock = null; commit(true); });
+  sdd.addEventListener('keydown', e => {
+    const items = $$('.sdd-list li', sdd), at = items.indexOf(document.activeElement);
+    if (!sddOpen) { if (e.key === 'ArrowDown' && e.target.closest('.sdd-btn')) { e.preventDefault(); openSites(); } return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeSites(true); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, at + 1)]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, at - 1)]?.focus(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) { e.preventDefault(); items[at].click(); }
+    else if (e.key === 'Tab') closeSites(false);
+  });
+  document.addEventListener('pointerdown', e => { if (sddOpen && !sdd.contains(e.target)) closeSites(false); });
 
   /* ---------- plan: upgrade and cancel ---------- */
   function upgrade(reason) {
     if (isPremium()) { toast("You're already on Premium."); return; }
     dialog(`<h2>Premium (demo)</h2>
       ${reason ? `<p style="color:var(--ink);font-weight:600">${esc(reason)}</p>` : ''}
-      <ul><li>Unlimited websites</li><li>Reviews, photo gallery, booking button and FAQ blocks</li><li>QR code flyer</li><li>No footer badge</li></ul>
+      <ul><li>4 websites</li><li>Reviews, photo gallery, booking button and FAQ blocks</li><li>QR code flyer</li><li>No footer badge</li></ul>
       <p>Planned price: $5 a month. No free trial. Cancel any time.</p>`,
       [['Not now'], ['Switch to Premium (demo)', () => { SS.state.plan = 'premium'; commit(true); toast('Premium is on. You can cancel any time in Settings.'); }, 'pri']]);
   }
@@ -593,6 +638,7 @@
   window.addEventListener('pagehide', () => { if (unsaved) { clearTimeout(saveTimer); unsaved = false; SS.save(); } });
 
   /* ---------- start ---------- */
+  SS.state.sites.forEach(x => { x.template = { poster: 'awning', editorial: 'chalk' }[x.template] || x.template; });
   if (SS.state.currentId && !SS.current()) SS.state.currentId = SS.state.sites[0]?.id || null;
   const want = new URLSearchParams(location.search).get('preset');
   const wantTpl = new URLSearchParams(location.search).get('template');

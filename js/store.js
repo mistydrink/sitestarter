@@ -35,9 +35,9 @@
 
   const TEMPLATES = {
     glass:     { name: 'Liquid glass', hint: 'Frosted cards over a soft glow' },
-    poster:    { name: 'Poster',       hint: 'Giant type, loud color blocks' },
-    bento:     { name: 'Bento',        hint: 'Tiles of every size, like a menu board' },
-    editorial: { name: 'Editorial',    hint: 'Big serif headline, magazine rules' },
+    awning:    { name: 'Storefront',   hint: 'Striped awning over your shop sign' },
+    bento:     { name: 'Bento',        hint: 'Tiles of every size' },
+    chalk:     { name: 'Chalkboard',   hint: 'A café menu board in chalk' },
     dusk:      { name: 'Dusk',         hint: 'Calm gradient, soft 3D cards' },
     classic:   { name: 'Classic',      hint: 'Clean and simple' },
   };
