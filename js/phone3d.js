@@ -1,12 +1,12 @@
 (function () {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
-  const LAYERS = 14;
+  const LAYERS = 6;
 
   function mount(host, { html, title, rest = [-22, 8] }) {
     host.classList.add('p3-stage');
     host.innerHTML = `
       <div class="p3" aria-hidden="false">
-        ${Array.from({ length: LAYERS }, (_, i) => `<div class="p3-layer" style="--z:${-(i + 1)}"></div>`).join('')}
+        ${Array.from({ length: LAYERS }, (_, i) => `<div class="p3-layer" style="--z:${-(i + 1) * 2.6}"></div>`).join('')}
         <div class="p3-back" aria-hidden="true"><div class="p3-cam"><i></i><i></i><i></i></div><span class="logo-grid"><span></span><span></span><span></span><span></span></span></div>
         <div class="p3-front">
           <div class="p3-screen">
@@ -129,7 +129,7 @@
       endBtn.addEventListener('click', hang);
     }
 
-    return { frame, reset, setHtml: h => { frame.srcdoc = h; } };
+    return { frame, reset, setHtml: h => { frame.srcdoc = h; }, setSkin: k => { try { frame.contentWindow.postMessage({ ss: 'skin', css: k.css, cls: k.cls }, '*'); } catch (e) {} } };
   }
 
   window.SSPhone = { mount };

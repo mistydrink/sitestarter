@@ -51,12 +51,46 @@
       if (!ok) toast('Storage is full. Remove a photo or two so your work can save.');
     }, 300);
     if (structural) renderEditor();
-    clearTimeout(previewTimer); previewTimer = setTimeout(updatePreview, 150);
-    renderReceipts(); renderTopbar();
+    clearTimeout(previewTimer); previewTimer = setTimeout(updatePreview, 80);
+    renderReceipts(); if (structural) renderTopbar();
   }
   let scrollY = 0;
+  const parser = new DOMParser();
+  function patchPreview(html) {
+    let doc, win;
+    try { doc = frame.contentDocument; win = frame.contentWindow; } catch (e) { return false; }
+    if (!doc || !doc.body || doc.readyState !== 'complete' || typeof win.ssInit !== 'function') return false;
+    const nd = parser.parseFromString(html, 'text/html');
+    const st = doc.querySelector('style'), ns = nd.querySelector('style');
+    if (!st || !ns) return false;
+    if (st.textContent !== ns.textContent) st.textContent = ns.textContent;
+    if (doc.title !== nd.title) doc.title = nd.title;
+    const tcls = nd.body.className.match(/\bt-\w+/)?.[0] || '';
+    doc.body.className = doc.body.className.replace(/\bt-\w+/, '').trim() + ' ' + tcls;
+    const swap = (a, b) => { if (a.outerHTML !== b.outerHTML) a.replaceWith(doc.importNode(b, true)); };
+    const oh = doc.querySelector('.hero'), nh = nd.querySelector('.hero');
+    if (oh && nh) swap(oh, nh);
+    const og = doc.querySelector('.grid'), ng = nd.querySelector('.grid');
+    const ids = g => [...g.children].map(c => c.dataset.block || c.className).join();
+    if (og && ng) {
+      if (ids(og) !== ids(ng)) og.replaceWith(doc.importNode(ng, true));
+      else [...ng.children].forEach((c, i) => swap(og.children[i], c));
+    }
+    const of = doc.querySelector('footer'), nf = nd.querySelector('footer');
+    if (of && nf) swap(of, nf);
+    const on = doc.querySelector('nav[aria-label="Contact"]'), nn = nd.querySelector('nav[aria-label="Contact"]');
+    if (on && nn) swap(on, nn);
+    else if (on) on.remove();
+    else if (nn) doc.body.insertBefore(doc.importNode(nn, true), doc.querySelector('body > script'));
+    win.ssInit();
+    restorePick();
+    return true;
+  }
+  let restorePick = () => {};
   function updatePreview() {
     const s = SS.current();
+    if (s && frame.dataset.site === s.id && patchPreview(SSGen.render(s, { premium: isPremium(), preview: true }))) return;
+    frame.dataset.site = s ? s.id : '';
     try { scrollY = frame.contentWindow.scrollY || 0; } catch (e) { scrollY = 0; }
     frame.onload = () => { try { frame.contentWindow.scrollTo(0, scrollY); } catch (e) {} wirePreview(); };
     frame.srcdoc = s ? SSGen.render(s, { premium: isPremium(), preview: true })
@@ -107,7 +141,8 @@
     doc.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
     frame.contentWindow.addEventListener('scroll', place, { passive: true });
     frame.contentWindow.addEventListener('resize', place);
-    if (picked && desk()) { const n = doc.querySelector(`[data-block="${picked}"]`); if (n) pick(n); else picked = null; }
+    restorePick = () => { if (!picked || !desk()) return; const n = doc.querySelector(`[data-block="${picked}"]`); if (n) pick(n); else clear(); };
+    restorePick();
   }
   function goToBlock(id) {
     const s = SS.current(); if (!s) return;
@@ -382,7 +417,8 @@
     box.innerHTML = `<div class="looks-dlg" role="dialog" aria-modal="true" aria-labelledby="looks-t"><div class="looks-head"><h2 id="looks-t">Pick a look</h2><button class="icon-btn" type="button" data-x aria-label="Close">${X}</button></div><div id="looks-ring"></div></div>`;
     document.body.append(box);
     const last = document.activeElement;
-    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); last?.focus?.(); };
+    document.body.classList.add('looks-open');
+    const close = () => { box.remove(); document.body.classList.remove('looks-open'); document.removeEventListener('keydown', onKey); last?.focus?.(); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-x]')) close(); });

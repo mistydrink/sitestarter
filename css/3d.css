@@ -3,7 +3,7 @@
 .p3-stage.grabbing { cursor: grabbing; }
 .p3 { position: relative; width: var(--pw); height: var(--ph); transform-style: preserve-3d; }
 .p3-layer, .p3-front, .p3-back { position: absolute; inset: 0; border-radius: var(--pr); }
-.p3-layer { background: linear-gradient(90deg, #3a3f4b, #1b1e24 30%, #121417 70%, #2b3040); transform: translateZ(calc(var(--z) * 1.1px)); }
+.p3-layer { background: #1b1e24; box-shadow: inset 0 0 0 1.5px #3a3f4b; transform: translateZ(calc(var(--z) * 1px)); }
 .p3-front { background: #0b0c0f; padding: 11px; transform: translateZ(1px); box-shadow: inset 0 0 0 1.5px #4b5160, inset 0 0 0 3px #0b0c0f; }
 .p3-back { transform: translateZ(-16.5px) rotateY(180deg); visibility: hidden; background: linear-gradient(150deg, #2b3040, #121417 60%); box-shadow: inset 0 0 0 1.5px #4b5160; display: grid; place-items: center; }
 .p3-back .logo-grid { grid-template-columns: repeat(2, 22px); gap: 6px; }

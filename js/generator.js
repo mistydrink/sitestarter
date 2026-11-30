@@ -26,7 +26,8 @@
   const TPL_CSS = {
     classic: '',
     glass: `
-body.t-glass{background:radial-gradient(60% 50% at 12% 8%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%),radial-gradient(55% 45% at 92% 30%,color-mix(in srgb,var(--accent) 30%,var(--card)),transparent 70%),radial-gradient(70% 60% at 50% 100%,color-mix(in srgb,var(--dark) 22%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+body.t-glass::before,body.t-dusk::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body.t-glass::before{background:radial-gradient(60% 50% at 12% 8%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%),radial-gradient(55% 45% at 92% 30%,color-mix(in srgb,var(--accent) 30%,var(--card)),transparent 70%),radial-gradient(70% 60% at 50% 100%,color-mix(in srgb,var(--dark) 22%,transparent),transparent 70%),var(--bg)}
 .t-glass .hero{background:color-mix(in srgb,var(--card) 42%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,#fff 70%,transparent);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 1px 0 #fff inset,0 30px 60px -30px rgba(0,0,0,.35)}
 .t-glass .hero :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 7px var(--card)}
 .t-glass .hero h1{font-size:clamp(34px,9vw,78px);letter-spacing:-.04em}
@@ -67,7 +68,7 @@ body.t-glass{background:radial-gradient(60% 50% at 12% 8%,color-mix(in srgb,var(
 .t-editorial .tile h2{font-size:clamp(28px,4vw,40px);font-style:italic}
 .t-editorial .row b{font-variant-numeric:tabular-nums}`,
     dusk: `
-body.t-dusk{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 18%,var(--bg)) 0%,var(--bg) 45%,color-mix(in srgb,var(--dark) 12%,var(--bg)) 100%);background-attachment:fixed}
+body.t-dusk::before{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 18%,var(--bg)) 0%,var(--bg) 45%,color-mix(in srgb,var(--dark) 12%,var(--bg)) 100%)}
 .t-dusk .hero{background:linear-gradient(140deg,color-mix(in srgb,var(--dark) 92%,var(--accent)) 0%,color-mix(in srgb,var(--dark) 70%,var(--accent)) 100%);border-radius:36px;box-shadow:0 40px 80px -40px color-mix(in srgb,var(--dark) 80%,transparent)}
 .t-dusk .tile{border-radius:30px;box-shadow:0 1px 0 #fff inset,0 24px 50px -30px color-mix(in srgb,var(--dark) 55%,transparent),0 6px 14px -8px rgba(0,0,0,.12);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 @media(hover:hover) and (pointer:fine){.t-dusk .tile:hover{transform:translateY(-4px) rotateX(2deg)}}`,
@@ -78,7 +79,7 @@ body.t-dusk{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 18
 
   const vars = t => ({ '--bg': t.bg, '--card': t.card, '--ink': t.ink, '--muted': t.muted, '--accent': t.accent, '--on-accent': t.onAccent, '--dark': t.dark, '--on-dark': t.onDark, '--good': t.good || '#12805C', '--bad': t.bad || '#B42318' });
 
-  function css(t, f, preview, tpl) {
+  function css(t, f, preview, tpl, mode = {}) {
     return `
 :root{${Object.entries(vars(t)).map(([k, v]) => k + ':' + v).join(';')}}
 *{box-sizing:border-box;min-width:0}
@@ -147,7 +148,7 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
 .ss-bar button:hover{background:color-mix(in srgb,var(--card) 18%,transparent)}
 .ss-bar button:active{transform:scale(.94)}
 @keyframes ss-bar{from{opacity:0;transform:scale(.9)}}` : ''}
-.callbar.away{opacity:0;transform:translateY(24px);pointer-events:none}${TPL_CSS[tpl] || ''}${ENTER}`;
+.callbar.away{opacity:0;transform:translateY(24px);pointer-events:none}${TPL_CSS[tpl] || ''}${preview || mode.static ? '' : ENTER}${mode.static ? '\n*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}\n.t-glass .hero,.t-glass .tile{background:color-mix(in srgb,var(--card) 72%,transparent)}' : ''}${mode.demo ? '\n*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\nsummary{pointer-events:none}' : ''}`;
   }
 
   const PHONE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
@@ -162,7 +163,7 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
       }
       case 'hours': {
         const rows = s.hours.map((h, i) => `<div class="row" data-day="${i}"><span>${esc(h.day)}</span><b>${h.closed || !h.open || !h.close ? 'Closed' : `${esc(t12(h.open))} – ${esc(t12(h.close))}`}</b></div>`).join('');
-        return `<section class="tile"><h2>Hours</h2><div class="status" id="ss-status" hidden><span class="mark" aria-hidden="true"></span><span></span></div>${rows}</section>`;
+        return `<section class="tile"><h2>Hours</h2><div class="status" id="ss-status" data-h="${esc(JSON.stringify(compactHours(s.hours)))}" hidden><span class="mark" aria-hidden="true"></span><span></span></div>${rows}</section>`;
       }
       case 'about':
         if (!s.about) return preview ? `<section class="tile"><h2>About</h2><p class="empty">Write a few lines about your business.</p></section>` : '';
@@ -220,7 +221,6 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
       ? `<a class="callbar" href="${tel}">${PHONE_ICON}Call ${esc(s.phone)}</a>`
       : s.email ? `<a class="callbar" href="mailto:${esc(s.email)}">Email us</a>`
       : opts.preview ? `<span class="callbar todo">Add a phone number</span>` : '';
-    const hoursJson = JSON.stringify(compactHours(s.hours)).replace(/</g, '\\u003c');
     const title = name + (s.type ? ' · ' + s.type : '');
     const summary = s.tagline || s.type || name;
     const siteUrl = safeUrl(s.siteUrl);
@@ -238,7 +238,7 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
 <meta property="og:type" content="website">${siteUrl ? `\n<meta property="og:url" content="${esc(siteUrl)}">` : ''}
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:,">
-<style>${css(t, f, opts.preview, tpl)}</style>
+<style>${css(t, f, opts.preview, tpl, opts)}</style>
 </head>
 <body class="t-${tpl}">
 <a class="skip" href="#main">Skip to content</a>
@@ -257,29 +257,36 @@ ${body}
 <footer><span>© ${year} ${esc(name)}</span>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}${badge}</footer>
 ${call ? `<nav aria-label="Contact"${opts.preview ? ' data-block="call"' : ''}>${call}</nav>` : ''}
 ${opts.static ? '' : `<script>
-document.addEventListener('touchstart',function(){},{passive:true});
-document.querySelector('.skip').addEventListener('click',function(e){e.preventDefault();var m=document.getElementById('main');m.focus();m.scrollIntoView();});
-(function(){var H=${hoursJson};var el=document.getElementById('ss-status');if(!el)return;
-var t12=${t12};
-var status=${status};
-var timer;
-function paint(){clearTimeout(timer);var now=new Date(),d=(now.getDay()+6)%7,s=status(H,now);
-el.hidden=false;el.lastChild.textContent=s.text;el.firstChild.textContent=s.open?'✓':'✕';el.firstChild.className=s.open?'mark':'mark closed';
-document.querySelectorAll('[data-day]').forEach(function(r){r.classList.toggle('today',+r.getAttribute('data-day')===d);});
-timer=setTimeout(paint,60050-Date.now()%60000);}
-paint();document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});})();
-(function(){var hc=document.getElementById('hero-call'),cb=document.querySelector('.callbar');if(!hc||!cb||!('IntersectionObserver' in window))return;
-new IntersectionObserver(function(es){cb.classList.toggle('away',es[0].isIntersecting);}).observe(hc);})();
-(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.body.classList.add('js-in');
-var els=document.querySelectorAll('.hero,.tile'),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -5% 0px'});
-els.forEach(function(el,i){el.style.setProperty('--d',(i%4)*70+'ms');if(el.getBoundingClientRect().top<innerHeight)requestAnimationFrame(function(){el.classList.add('in');});else io.observe(el);});
-setTimeout(function(){if(!document.querySelector('.tile.in')||document.querySelectorAll('.tile:not(.in)').length===els.length-1)els.forEach(function(el){el.classList.add('in');});},1200);})();${opts.demo ? `
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="tel:"],a[href^="mailto:"]');if(a){e.preventDefault();var st=document.querySelector('#ss-status span:last-child');parent.postMessage({ss:'call',name:${JSON.stringify(name).replace(/</g, '\\u003c')},phone:${JSON.stringify(s.phone || '').replace(/</g, '\\u003c')},status:st?st.textContent:''},'*');return;}
-var l=e.target.closest('a[target="_blank"]');if(l){e.preventDefault();}});` : ''}
+(function(){var W=window,D=document,off=[],t12=${t12},status=${status};
+function on(t,ev,f,o){t.addEventListener(ev,f,o);off.push(function(){t.removeEventListener(ev,f,o);});}
+W.ssInit=function(){off.forEach(function(f){f();});off=[];clearTimeout(W.__ssT);
+on(D,'touchstart',function(){},{passive:true});
+var sk=D.querySelector('.skip');if(sk)on(sk,'click',function(e){e.preventDefault();var m=D.getElementById('main');m.focus();m.scrollIntoView();});
+var el=D.getElementById('ss-status');if(el){var H=JSON.parse(el.getAttribute('data-h')||'[]');
+var paint=function(){clearTimeout(W.__ssT);var now=new Date(),d=(now.getDay()+6)%7,st=status(H,now);
+el.hidden=false;el.lastChild.textContent=st.text;el.firstChild.textContent=st.open?'✓':'✕';el.firstChild.className=st.open?'mark':'mark closed';
+D.querySelectorAll('[data-day]').forEach(function(r){r.classList.toggle('today',+r.getAttribute('data-day')===d);});
+W.__ssT=setTimeout(paint,60050-Date.now()%60000);};
+paint();on(D,'visibilitychange',function(){if(!D.hidden)paint();});}
+var hc=D.getElementById('hero-call'),cb=D.querySelector('.callbar');if(hc&&cb&&'IntersectionObserver' in W){var io1=new IntersectionObserver(function(es){cb.classList.toggle('away',es[0].isIntersecting);});io1.observe(hc);off.push(function(){io1.disconnect();});}
+${opts.preview ? '' : `if('IntersectionObserver' in W&&!matchMedia('(prefers-reduced-motion: reduce)').matches){D.body.classList.add('js-in');
+var els=D.querySelectorAll('.hero,.tile'),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -5% 0px'});off.push(function(){io.disconnect();});
+els.forEach(function(x,i){x.style.setProperty('--d',(i%4)*70+'ms');if(x.getBoundingClientRect().top<innerHeight)requestAnimationFrame(function(){x.classList.add('in');});else io.observe(x);});
+setTimeout(function(){if(!D.querySelector('.tile.in')||D.querySelectorAll('.tile:not(.in)').length===els.length-1)els.forEach(function(x){x.classList.add('in');});},1200);}`}
+${opts.demo ? `on(D,'click',function(e){e.preventDefault();var a=e.target.closest('a[href^="tel:"],a[href^="mailto:"]');if(!a)return;var st=D.querySelector('#ss-status span:last-child');parent.postMessage({ss:'call',name:${JSON.stringify(name).replace(/</g, '\\u003c')},phone:${JSON.stringify(s.phone || '').replace(/</g, '\\u003c')},status:st?st.textContent:''},'*');},true);
+on(D,'selectstart',function(e){e.preventDefault();});on(D,'contextmenu',function(e){e.preventDefault();});on(D,'dragstart',function(e){e.preventDefault();});
+on(W,'message',function(e){if(e.source!==parent||!e.data||e.data.ss!=='skin')return;D.querySelector('style').textContent=e.data.css;D.body.className=D.body.className.replace(/\\bt-\\w+/,'')+' '+e.data.cls;});` : ''}
+};W.ssInit();})();
 </script>`}
 </body>
 </html>`;
   }
 
-  window.SSGen = { render, vars, esc, safeUrl, telHref, status: (hours, now) => status(compactHours(hours), now) };
+  function skin(s, opts = {}) {
+    const t = SS.THEMES[s.theme] || SS.THEMES.coral, f = SS.FONTS[s.font] || SS.FONTS.modern;
+    const tpl = TPL_CSS[opts.template || s.template] !== undefined ? (opts.template || s.template) : 'classic';
+    return { css: css(t, f, opts.preview, tpl, opts), cls: 't-' + tpl };
+  }
+
+  window.SSGen = { render, skin, vars, esc, safeUrl, telHref, status: (hours, now) => status(compactHours(hours), now) };
 })();

@@ -19,7 +19,10 @@
       </div>`;
     const stage = host.querySelector('.ring-stage'), spin = host.querySelector('.ring-spin'), cards = [...host.querySelectorAll('.rc')];
     const pickBtn = host.querySelector('.ring-pick');
-    items.forEach((it, i) => { cards[i].querySelector('iframe').srcdoc = it.html; });
+    const loaded = new Set();
+    let queue = [], busy = false;
+    const pump = () => { const i = queue.shift(); if (i === undefined) { busy = false; return; } busy = true; const f = cards[i].querySelector('iframe'); f.addEventListener('load', () => setTimeout(pump, 60), { once: true }); f.srcdoc = items[i].html; };
+    const load = i => { if (loaded.has(i)) return; loaded.add(i); queue.push(i); if (!busy) requestAnimationFrame(pump); };
 
     let r = 0;
     const layout = () => {
@@ -38,6 +41,7 @@
         c.style.opacity = (1 - k * .55).toFixed(3);
         c.style.filter = k > .05 ? `saturate(${1 - k * .6}) brightness(${1 - k * .25})` : '';
         c.style.visibility = Math.abs(d) > 90 ? 'hidden' : 'visible';
+        if (Math.abs(d) <= 90) load(i);
       });
       const f = idx(rot);
       if (f !== front) {
@@ -98,7 +102,9 @@
     window.addEventListener('resize', layout);
     requestAnimationFrame(layout);
     layout();
-    return { setHtml: (key, html) => { const i = items.findIndex(it => it.key === key); if (i >= 0) cards[i].querySelector('iframe').srcdoc = html; }, current: () => items[idx(target)].key };
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
+    idle(() => items.forEach((_, i) => load(i)), { timeout: 2500 });
+    return { setHtml: (key, html) => { const i = items.findIndex(it => it.key === key); if (i >= 0) { items[i].html = html; if (loaded.has(i) && !queue.includes(i)) cards[i].querySelector('iframe').srcdoc = html; } }, current: () => items[idx(target)].key };
   }
 
   window.SSRing = { mount };
