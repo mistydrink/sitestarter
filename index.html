@@ -4,54 +4,83 @@
 <meta charset="utf-8">
 <script>try{var p=JSON.parse(localStorage.getItem('site-starter:a11y'))||{},d=document.documentElement.dataset;['colors','contrast','text','readable','links','motion'].forEach(function(k){if(/^(on|protan|deutan|tritan|mono|more|standard|115|130|reduce)$/.test(p[k]))d[k]=p[k]})}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site Starter: a website for your business in 60 seconds</title>
+<title>Site Starter: a website for your shop</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 25'><path fill='%23121417' d='M0 0h11v11H0zM14 14h11v11H14z'/><path fill='%23FF5A36' d='M14 0h11v11H14zM0 14h11v11H0z'/></svg>">
 <meta name="description" content="Snap together a website for your local business from simple blocks. Free to start.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<meta property="og:title" content="Site Starter: a website for your shop">
+<meta property="og:description" content="Pick the blocks your business needs and download your website as one file. Free to start.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mistydrink.github.io/sitestarter/">
+<meta property="og:image" content="https://mistydrink.github.io/sitestarter/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Site Starter. Your shop's website, snapped together. Beside it, a made-up laundromat's hours and price list.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/base.css">
 <style>
-nav.top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 22px 0; }
+nav.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 0; background: var(--bg); }
 nav.top .links { display: flex; gap: 8px 22px; align-items: center; flex-wrap: wrap; margin-left: auto; font-weight: 600; font-size: .9375rem; }
-nav.top .links a:not(.btn) { color: var(--muted); text-decoration: none; }
-nav.top .links a:not(.btn):hover { color: var(--ink); text-decoration: underline; }
+nav.top .links a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--muted); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { nav.top .links a:not(.btn):hover { color: var(--ink); text-decoration: underline; } }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto 1fr; grid-template-areas: ". show" "title show" "lead show" "cta show" ". show"; column-gap: 40px; padding: 24px 0 0; }
-.hero h1 { grid-area: title; font-size: clamp(3rem, 7vw, 5.25rem); line-height: .96; letter-spacing: -.045em; }
+.hero h1 { grid-area: title; font-size: clamp(3.25rem, 9vw, 6.75rem); line-height: .94; letter-spacing: -.045em; }
 .hero .lead { grid-area: lead; font-size: 1.125rem; color: var(--muted); margin: 22px 0; max-width: 34em; }
 .hero .cta { grid-area: cta; justify-self: start; }
 .show { grid-area: show; display: grid; grid-template-columns: auto auto; gap: 12px 18px; align-items: center; justify-content: center; }
 .chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.chips li { border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 8px 14px; font: 700 1rem var(--head); animation: snap .34s cubic-bezier(.2, 1.5, .5, 1) both; }
-.chips li:nth-child(2) { animation-delay: .14s; }
-.chips li:nth-child(3) { animation-delay: .28s; }
-.chips li:nth-child(4) { animation-delay: .42s; }
-.chips li:nth-child(5) { animation-delay: .56s; }
-@keyframes snap { from { opacity: 0; transform: translateX(-28px); } }
+.chips li { border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 8px 14px; font: 700 1rem var(--head); animation: snap .24s ease-out both; }
+.chips li:nth-child(2) { animation-delay: 70ms; }
+.chips li:nth-child(3) { animation-delay: 140ms; }
+.chips li:nth-child(4) { animation-delay: 210ms; }
+.chips li:nth-child(5) { animation-delay: 280ms; }
+@keyframes snap { from { opacity: 0; transform: scale(.97); } }
 .phone { width: 320px; max-width: 100%; height: 620px; border: 10px solid var(--ink); border-radius: 44px; overflow: hidden; background: #fff; }
 .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
 .example-note { font-size: .8125rem; color: var(--subtle); margin: 0; }
 .show .example-note { grid-column: -2; max-width: 320px; text-align: center; }
 .blocks-line { margin: 48px 0 0; padding: 18px 0; border-block: 2px solid var(--ink); font-size: 1.0625rem; }
-section.block { padding: 88px 0 0; }
+section.block { margin-top: 88px; }
 section.block h2 { font-size: clamp(2.125rem, 5vw, 3rem); letter-spacing: -.03em; margin-bottom: 26px; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.steps li { border-top: 2px solid var(--ink); padding-top: 16px; counter-increment: step; }
-.steps h3 { font-size: 1.375rem; margin-bottom: 6px; }
-.steps h3::before { content: counter(step) ". "; }
-.steps p, .trust p { margin: 0; color: var(--muted); }
+#what h2 { margin-bottom: 8px; }
+.bento { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "status status status status size size" "price price price call call call" "price price price reviews reviews reviews"; }
+.tile { display: flex; flex-direction: column; gap: 10px; padding: clamp(22px, 3vw, 32px); border-radius: 24px; background: var(--card); }
+.tile h3 { font-size: 1.375rem; }
+.tile p { margin: 0; color: var(--muted); max-width: 34em; }
+.t-status { grid-area: status; background: var(--ink); color: #fff; }
+.t-status p { color: #C4C8D2; }
+.tile .giant { margin-top: auto; padding-top: 20px; font: 800 clamp(3rem, 8vw, 6.5rem)/.95 var(--head); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.t-status .giant { color: #fff; }
+.t-status .sub { font: 700 1.5rem/1.3 var(--head); font-variant-numeric: tabular-nums; }
+.giant .mark { display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; margin-right: .6em; border: 2px solid #fff; border-radius: 50%; background: var(--success); font: 700 .3em/1 system-ui, sans-serif; letter-spacing: 0; vertical-align: .55em; }
+.giant .mark.closed { background: var(--danger); }
+.t-size { grid-area: size; }
+.t-size .giant { color: var(--ink); font-size: clamp(2.75rem, 5.2vw, 4.25rem); }
+.t-price { grid-area: price; }
+.menu { margin: auto 0 0; padding-top: 16px; }
+.menu div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 2px solid var(--ink); }
+.menu dt { font-size: 1.125rem; }
+.menu dd { margin: 0; font: 800 clamp(1.5rem, 3vw, 2.25rem) var(--head); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.t-call { grid-area: call; }
+.mock-phone { margin-top: auto; padding: 40px 12px 12px; border: 8px solid var(--ink); border-top: 0; border-radius: 0 0 32px 32px; background: var(--bg); }
+.mock-call { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 1.125rem; text-align: center; font-variant-numeric: tabular-nums; }
+.t-reviews { grid-area: reviews; }
+.facts { margin: 20px 0 0; max-width: 42em; }
+.bento.waiting > li { opacity: 0; transform: scale(.97); }
+html[data-motion="reduce"] .bento.waiting > li { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .bento.waiting > li { opacity: 1; transform: none; } }
+@media print { .bento.waiting > li { opacity: 1; transform: none; } }
+@media (forced-colors: active) { .tile, .mock-call { border: 2px solid CanvasText; } }
 .prices { padding: 0 2px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: stretch; }
 .prices .receipt { font-size: .9375rem; }
 .prices .receipt { filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
 .prices .paper { padding: 28px; }
 .prices .btn { width: 100%; margin-top: 22px; font-family: var(--body); }
-.prices .dark .btn:not(.pri) { border-color: #fff; }
+.prices .dark .btn { border-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .prices .dark .btn:hover { background: rgba(255,255,255,.12); } }
 .big { font: 700 3rem/1.1 var(--mono); letter-spacing: -.04em; margin: 10px 0 14px; }
 .terms-note { font-size: .9375rem; color: var(--muted); margin: 14px 0 0; }
-.trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 32px; }
-.trust h3 { margin-bottom: 6px; }
 footer { padding: 88px 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: .875rem; color: var(--muted); }
-footer a, footer button { display: inline-flex; align-items: center; min-height: 32px; }
+footer a, footer button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 footer p { flex-basis: 100%; margin: 0; }
 @media (max-width: 900px) {
   .hero { display: flex; flex-direction: column; }
@@ -59,9 +88,15 @@ footer p { flex-basis: 100%; margin: 0; }
   .show { order: 2; display: flex; flex-direction: column; margin-top: 32px; }
   .chips { display: none; }
   .hero .lead { order: 3; margin-bottom: 0; }
-  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "status" "size" "price" "call" "reviews"; }
+}
+@media (max-width: 700px) {
+  nav.top .links { margin-left: 0; width: 100%; justify-content: space-between; }
 }
 </style>
+<noscript><style>.phone, .show .example-note, [data-a11y] { display: none !important; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -70,9 +105,9 @@ footer p { flex-basis: 100%; margin: 0; }
     <button class="btn small a11y-btn" type="button" data-a11y aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>Accessibility</button>
     <a class="logo-mark" href="index.html"><span class="logo-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Site Starter</a>
     <div class="links">
-      <a href="#how">How it works</a>
+      <a href="#what">What you get</a>
       <a href="#pricing">Pricing</a>
-      <a class="btn small dark" href="app.html">Start building</a>
+      <a class="btn small dark" id="nav-cta" href="app.html">Build mine free</a>
     </div>
   </nav>
 
@@ -91,17 +126,40 @@ footer p { flex-basis: 100%; margin: 0; }
 
   <p class="blocks-line"><b>Free blocks:</b> header, call button, price list, hours, about and map. <b>Pro blocks:</b> reviews, photo gallery, booking button and FAQ.</p>
 
-  <section class="block" id="how">
-    <h2>Three snaps.</h2>
-    <ol class="steps">
-      <li><h3>Add your basics</h3><p>Name, phone, address. Pick your type of business and we fill in a starting price list.</p></li>
-      <li><h3>Pick your blocks</h3><p>Switch blocks on, put them in order and watch your site update as you type.</p></li>
-      <li><h3>Snap it live</h3><p>Download one file and upload it to any free host. It works on every phone.</p></li>
-    </ol>
+  <section class="block" id="what" aria-labelledby="what-h">
+    <h2 id="what-h">On the Lucky Laundromat site.</h2>
+    <p class="example-note">Example only. Lucky Laundromat is a made-up business.</p>
+    <ul class="bento" id="bento">
+      <li class="tile t-status">
+        <h3>Hours</h3>
+        <p class="giant" id="live-head">7am to 9pm</p>
+        <p class="sub" id="live-detail">Every day. The site tells visitors whether you're open, going by their clock.</p>
+      </li>
+      <li class="tile t-size">
+        <h3>Your download</h3>
+        <p class="giant" id="size">1 file</p>
+        <p id="size-note">The whole site is a single HTML file. Upload it to any free web host.</p>
+      </li>
+      <li class="tile t-price">
+        <h3>Price list</h3>
+        <p>What you offer and what it costs. Pick your type of business and we fill in a starting list.</p>
+        <dl class="menu" id="menu"></dl>
+      </li>
+      <li class="tile t-call">
+        <h3>Call button</h3>
+        <p>Pinned to the bottom of the screen, in your site's color. A picture of it, so nothing dials:</p>
+        <div class="mock-phone"><span class="mock-call"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span id="call-text">Call (555) 014-2290</span></span></div>
+      </li>
+      <li class="tile t-reviews">
+        <h3>Only real reviews</h3>
+        <p>The Pro reviews block stays hidden until the owner confirms the reviews are real and shared with permission. This example has none.</p>
+      </li>
+    </ul>
+    <p class="facts"><b>No AI and no tracking.</b> What you make is saved on your device, and you can delete it from Settings. <a href="privacy.html">Read the privacy policy</a>.</p>
   </section>
 
   <section class="block" id="pricing">
-    <h2>Pricing, on one receipt.</h2>
+    <h2>What it costs</h2>
     <div class="prices">
       <div class="receipt"><div class="paper">
         <div style="display:flex;justify-content:space-between;color:var(--subtle)"><span>FREE RECEIPT</span><span>#0001</span></div>
@@ -111,7 +169,7 @@ footer p { flex-basis: 100%; margin: 0; }
         <div class="line"><span>6 basic blocks</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>download your site</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>footer badge</span><span class="dots"></span><span>small</span></div>
-        <a class="btn" href="app.html">Start free</a>
+        <a class="btn" href="app.html">Build mine free</a>
       </div><div class="tear"></div></div>
       <div class="receipt dark"><div class="paper">
         <div style="display:flex;justify-content:space-between;color:#A7ADBA"><span>PREMIUM RECEIPT</span><span>#0002</span></div>
@@ -121,20 +179,12 @@ footer p { flex-basis: 100%; margin: 0; }
         <div class="line"><span>reviews, photos, booking, faq</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>qr code flyer</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>no footer badge</span><span class="dots"></span><span>✓</span></div>
-        <a class="btn pri" href="app.html">Try Premium in the editor</a>
+        <a class="btn" href="app.html">Try Premium in the editor</a>
       </div><div class="tear"></div></div>
     </div>
     <p class="terms-note">No free trial and no surprise renewals. Cancel Premium any time in one click from Settings. <b>Premium can't be charged:</b> this is a demo of a future site, hosted on GitHub, so no payment is ever taken.</p>
   </section>
 
-  <section class="block" aria-label="Your data">
-    <h2>Your data stays yours.</h2>
-    <div class="trust">
-      <div><h3>Saved on your device</h3><p>Everything you make is stored in your own browser. Nothing is uploaded to us, so there's no account and no database to leak.</p></div>
-      <div><h3>Delete in one click</h3><p>Delete a photo, a site or everything from Settings. When it's deleted, it's gone. No copies are kept anywhere.</p></div>
-      <div><h3>No AI, no tracking</h3><p>Site Starter doesn't use AI and doesn't run ads or analytics. <a href="privacy.html">Read the privacy policy</a>.</p></div>
-    </div>
-  </section>
   </main>
 
   <footer>
@@ -145,7 +195,7 @@ footer p { flex-basis: 100%; margin: 0; }
     <button class="linklike" type="button" data-a11y aria-haspopup="dialog">Accessibility</button>
     <a href="https://github.com/mistydrink" target="_blank" rel="noopener">GitHub</a>
     <span>Contact: mistydrinkm@gmail.com</span>
-    <p>Privacy policy updated November 29, 2026: it now lists the accessibility settings saved in your browser and describes Site Starter as a demo.</p>
+    <p>Privacy policy updated November 30, 2026: fonts now come from Site Starter itself, so your browser no longer contacts Google Fonts.</p>
   </footer>
 </div>
 <div id="toasts" role="status"></div>
@@ -154,10 +204,63 @@ footer p { flex-basis: 100%; margin: 0; }
 <script src="js/generator.js"></script>
 <script>
 (function () {
+  var $ = function (id) { return document.getElementById(id); };
   var site = SS.newSite('laundromat');
   Object.assign(site, { name: 'Lucky Laundromat', type: 'Laundromat', tagline: SS.PRESETS.laundromat.tagline, phone: '(555) 014-2290', address: '12 Elm Street' });
   site.hours.forEach(function (h) { h.closed = false; h.open = '07:00'; h.close = '21:00'; });
-  document.getElementById('example').srcdoc = SSGen.render(site);
+  var html = SSGen.render(site);
+  $('example').srcdoc = html;
+  $('size').textContent = (new Blob([html]).size / 1024).toFixed(1) + ' KB';
+  $('size-note').textContent = "Lucky Laundromat's whole site, as one HTML file. Upload it to any free web host.";
+  $('call-text').textContent = 'Call ' + site.phone;
+  site.services.forEach(function (x) {
+    var row = document.createElement('div'), name = document.createElement('dt'), price = document.createElement('dd');
+    name.textContent = x.name; price.textContent = x.price; row.append(name, price); $('menu').append(row);
+  });
+  var timer;
+  function paint() {
+    clearTimeout(timer);
+    var s = SSGen.status(site.hours, new Date()), mark = document.createElement('span');
+    mark.className = s.open ? 'mark' : 'mark closed'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = s.open ? '✓' : '✕';
+    $('live-head').replaceChildren(mark, s.head);
+    $('live-detail').textContent = s.detail;
+    timer = setTimeout(paint, 60050 - Date.now() % 60000);
+  }
+  paint();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
+})();
+</script>
+<script>
+(function () {
+  var nav = document.querySelector('nav.top'), links = nav.querySelector('.links');
+  function pin() {
+    var cut = matchMedia('(max-width: 700px)').matches ? Math.max(0, links.offsetTop - 8) : 0;
+    nav.style.top = -cut + 'px';
+    document.documentElement.style.scrollPaddingTop = (nav.offsetHeight - cut + 12) + 'px';
+  }
+  pin();
+  addEventListener('resize', pin);
+  if (window.ResizeObserver) new ResizeObserver(pin).observe(nav);
+  if (!window.IntersectionObserver) return;
+  var navCta = document.getElementById('nav-cta');
+  new IntersectionObserver(function (e) {
+    var gone = !e[e.length - 1].isIntersecting;
+    navCta.classList.toggle('pri', gone); navCta.classList.toggle('dark', !gone);
+  }, { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero .cta'));
+  var grid = document.getElementById('bento'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  function reduced() { return still.matches || document.documentElement.dataset.motion === 'reduce'; }
+  if (reduced() || !grid.animate) return;
+  var seen = new IntersectionObserver(function (entries) {
+    if (!entries.some(function (e) { return e.isIntersecting; })) return;
+    seen.disconnect();
+    grid.classList.remove('waiting');
+    if (reduced()) return;
+    [].forEach.call(grid.children, function (tile, i) {
+      tile.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, delay: i * 70, easing: 'ease-out', fill: 'backwards' });
+    });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  seen.observe(grid);
+  grid.classList.add('waiting');
 })();
 </script>
 </body>

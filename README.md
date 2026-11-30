@@ -10,13 +10,13 @@ Open `index.html` for the landing page or `app.html` for the editor. There's no 
 
 ## How it works
 
-- **Blocks:** header, call button, price list, hours (with an automatic "Open now"), about, map link, and the Pro blocks: reviews, photo gallery, booking button and FAQ.
+- **Blocks:** header, call button, price list, hours (with an automatic "Open now · closes 9pm", or when the business next opens), about, map link, and the Pro blocks: reviews, photo gallery, booking button and FAQ.
 - **Live preview:** the site updates as you type, in desktop or phone size.
 - **Receipt:** a running receipt adds up the blocks on your site and your plan.
 - **See it as:** shows the preview roughly as it looks with each type of color blindness. Hover a choice to try it.
 - **Color schemes:** site themes for red, green, blue-yellow and total color blindness, previewed on your site as you hover.
 - **Accessibility panel:** on every page. A color scheme for each kind of color blindness, contrast, text size, readable spacing, underlined links and reduced motion, saved in your browser. It changes Site Starter only, not the sites you make.
-- **Export:** downloads one standalone `.html` file with no outside fonts, scripts, cookies or trackers.
+- **Export:** downloads one standalone `.html` file with no outside fonts, scripts, cookies or trackers. The top button is worded for the trade (for example "Book a chair" or "Call to order").
 - **Free vs Premium:** Free gets 1 site and the basic blocks, plus a small footer badge. Premium (planned at $5/month; it **can't be charged** in this demo) adds unlimited sites, Pro blocks, the QR code flyer and no badge.
 
 ## Files
@@ -28,6 +28,8 @@ privacy.html        privacy policy
 terms.html          terms (plans, cancelling, real reviews only)
 css/base.css        shared design tokens and components
 css/app.css         editor layout
+css/fonts/          Outfit and Atkinson Hyperlegible, self-hosted, with their licenses (OFL)
+og.png              1200×630 image for link previews
 js/store.js         data: blocks, themes, presets, saving to localStorage
 js/generator.js     turns a site's data into a safe, standalone HTML page
 js/a11y.js          accessibility panel and the shared dialog
@@ -45,7 +47,7 @@ Each of these is a common reason small apps get into legal trouble. Here's how S
 | 1 | No privacy policy | `privacy.html`, linked from the landing page, the editor and Settings. |
 | 2 | Not saying what data you collect | The policy lists every field you can type and says it's saved only in your browser. |
 | 3 | Not saying you use AI | Site Starter uses no AI. The policy and landing page say so outright. |
-| 4 | Third parties not named | The policy names GitHub Pages, Google Fonts and Google Maps, and when each one is used. The QR tool is bundled so it needs no outside server. |
+| 4 | Third parties not named | The policy names GitHub Pages and Google Maps, and when each one is used. The fonts and the QR tool are bundled so they need no outside server. |
 | 5 | Uploads still in storage | Photos live only in the browser. Deleting a photo, a site, or "Delete everything" erases them for good. |
 | 6 | Public storage bucket | There's no server or cloud storage at all, so there's no bucket to leave open. |
 | 7 | Fake testimonials | The landing page has no testimonials. The Reviews block stays hidden until the owner confirms the reviews are real and shared with permission. The example business is labeled as made up. |
