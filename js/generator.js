@@ -90,9 +90,18 @@ body.t-dusk::before{background:linear-gradient(170deg,color-mix(in srgb,var(--ac
   const vars = t => ({ '--bg': t.bg, '--card': t.card, '--ink': t.ink, '--muted': t.muted, '--accent': t.accent, '--on-accent': t.onAccent, '--dark': t.dark, '--on-dark': t.onDark, '--good': t.good || '#12805C', '--bad': t.bad || '#B42318' });
 
   function css(t, f, preview, tpl, mode = {}) {
-    return `
+    const lum = h => { const n = parseInt(String(h).replace('#', '').slice(0, 6), 16); return isNaN(n) ? 1 : ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; };
+    return `${lum(t.bg) < .4 ? ':root{color-scheme:dark}' : ''}
 :root{${Object.entries(vars(t)).map(([k, v]) => k + ':' + v).join(';')}}
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) var(--bg)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+html:has(body.t-chalk){scrollbar-color:rgba(241,236,224,.35) color-mix(in srgb,var(--dark) 78%,#1d3326)}
+html:has(body.t-chalk) ::-webkit-scrollbar-track{background:color-mix(in srgb,var(--dark) 78%,#1d3326)}
+html:has(body.t-chalk) ::-webkit-scrollbar-thumb{background:rgba(241,236,224,.35);border-color:color-mix(in srgb,var(--dark) 78%,#1d3326)}
 html{scroll-padding-bottom:96px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--card)}
 .hero :focus-visible{outline-color:var(--on-dark);box-shadow:0 0 0 7px var(--dark)}
@@ -158,7 +167,7 @@ nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
 .ss-bar button:hover{background:color-mix(in srgb,var(--card) 18%,transparent)}
 .ss-bar button:active{transform:scale(.94)}
 @keyframes ss-bar{from{opacity:0;transform:scale(.9)}}` : ''}
-.callbar.away{opacity:0;transform:translateY(24px);pointer-events:none}${TPL_CSS[tpl] || ''}${preview || mode.static ? '' : ENTER}${mode.static ? '\n*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}\n.t-glass .hero,.t-glass .tile{background:color-mix(in srgb,var(--card) 72%,transparent)}' : ''}${mode.demo ? '\n*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\nsummary{pointer-events:none}' : ''}`;
+.callbar.away{opacity:0;transform:translateY(24px);pointer-events:none}${TPL_CSS[tpl] || ''}${preview || mode.static ? '' : ENTER}${mode.static ? '\n*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}\n.t-glass .hero,.t-glass .tile{background:color-mix(in srgb,var(--card) 72%,transparent)}' : ''}${mode.demo ? '\nhtml{scrollbar-width:thin}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{border:0}' : ''}${mode.demo ? '\n*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\nsummary{pointer-events:none}' : ''}`;
   }
 
   const PHONE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';

@@ -30,6 +30,11 @@
   --r-ctl: 14px;
 }
 * { box-sizing: border-box; min-width: 0; }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 html { scroll-padding-top: 80px; font-synthesis: none; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 h1, h2, h3 { font-family: var(--head); font-weight: 400; line-height: 1.08; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
