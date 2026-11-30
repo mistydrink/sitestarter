@@ -47,8 +47,8 @@ section.block .sub { font-size: 1.125rem; color: var(--muted); margin: 0 0 8px; 
 .trust li::before { content: "✓"; color: var(--success); }
 footer { padding: 56px 0 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: .875rem; color: var(--muted); }
 footer a, footer button { display: inline-flex; align-items: center; min-height: 32px; }
-.rise { opacity: 0; transform: translateY(14px) scale(.97); animation: rise .6s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--d, 0ms); }
-@keyframes rise { to { opacity: 1; transform: none; } }
+.rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 12px; }
   .hero::before { right: 0; top: 40%; width: 100%; }
