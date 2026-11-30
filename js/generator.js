@@ -136,7 +136,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-contrast:more){:root{--muted:var(--ink)}.hero p{opacity:1!important}.tile{border:2px solid var(--ink)}}
 @media(forced-colors:active){.btn,.callbar,.tile,.hero,.mark{border:2px solid CanvasText}}
-.callbar{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.callbar{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}${preview ? `
+[data-block]{cursor:pointer;outline-offset:4px;transition:outline-color .15s}
+@media(hover:hover) and (pointer:fine){[data-block]:hover{outline:2px dashed color-mix(in srgb,var(--accent) 75%,transparent)}}
+[data-block].ss-sel{outline:3px solid var(--accent)}
+nav[data-block] .callbar{outline-offset:4px}
+nav[data-block].ss-sel .callbar{outline:3px solid var(--ink)}
+.ss-bar{position:fixed;z-index:50;display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:ss-bar .18s cubic-bezier(.2,.8,.2,1)}
+.ss-bar button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--card);display:grid;place-items:center;cursor:pointer;transition:transform .15s ease-out,background-color .15s}
+.ss-bar button:hover{background:color-mix(in srgb,var(--card) 18%,transparent)}
+.ss-bar button:active{transform:scale(.94)}
+@keyframes ss-bar{from{opacity:0;transform:scale(.9)}}` : ''}
 .callbar.away{opacity:0;transform:translateY(24px);pointer-events:none}${TPL_CSS[tpl] || ''}${ENTER}`;
   }
 
@@ -202,6 +212,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
       if (info.pro && !opts.premium && !opts.preview) continue;
       let h = blockHtml(b.id, s, opts.preview);
       if (h && info.pro && !opts.premium) h = h.replace('<section class="tile', '<section class="pro-preview tile');
+      if (h && opts.preview) h = h.replace('<section ', `<section data-block="${b.id}" `);
       body += h;
     }
     const logo = isImg(s.logo) ? `<img class="logo" src="${s.logo}" alt="${esc(name)} logo">` : '';
@@ -232,7 +243,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 <body class="t-${tpl}">
 <a class="skip" href="#main">Skip to content</a>
 <main class="wrap" id="main" tabindex="-1">
-<header class="hero">
+<header class="hero"${opts.preview ? ' data-block="header"' : ''}>
 ${logo}
 <h1>${esc(name)}</h1>
 ${s.tagline ? `<p>${esc(s.tagline)}</p>` : opts.preview ? '<p style="opacity:.6">Add a short tagline</p>' : ''}
@@ -244,7 +255,7 @@ ${body}
 </div>
 </main>
 <footer><span>© ${year} ${esc(name)}</span>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ''}${badge}</footer>
-${call ? `<nav aria-label="Contact">${call}</nav>` : ''}
+${call ? `<nav aria-label="Contact"${opts.preview ? ' data-block="call"' : ''}>${call}</nav>` : ''}
 ${opts.static ? '' : `<script>
 document.addEventListener('touchstart',function(){},{passive:true});
 document.querySelector('.skip').addEventListener('click',function(e){e.preventDefault();var m=document.getElementById('main');m.focus();m.scrollIntoView();});

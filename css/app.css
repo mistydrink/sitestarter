@@ -130,3 +130,7 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   body.print-flyer .dialog > *:not(#flyer) { display: none !important; }
   body.print-flyer #flyer { border: 0; }
 }
+
+.block.flash { animation: flash .9s cubic-bezier(.2,.8,.2,1); }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.editor .block { scroll-margin-top: 72px; }

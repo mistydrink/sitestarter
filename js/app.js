@@ -58,9 +58,72 @@
   function updatePreview() {
     const s = SS.current();
     try { scrollY = frame.contentWindow.scrollY || 0; } catch (e) { scrollY = 0; }
-    frame.onload = () => { try { frame.contentWindow.scrollTo(0, scrollY); } catch (e) {} };
+    frame.onload = () => { try { frame.contentWindow.scrollTo(0, scrollY); } catch (e) {} wirePreview(); };
     frame.srcdoc = s ? SSGen.render(s, { premium: isPremium(), preview: true })
       : '<body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#5A6070;margin:0">Pick a business type to start.</body>';
+  }
+
+  let picked = null;
+  const DOTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  function wirePreview() {
+    const doc = frame.contentDocument; if (!doc || !doc.body) return;
+    const desk = () => matchMedia('(pointer: fine) and (min-width: 821px)').matches;
+    let bar = null, el = null;
+    const clear = () => { bar?.remove(); bar = null; el?.classList.remove('ss-sel'); el = null; picked = null; };
+    const place = () => {
+      if (!bar || !el) return;
+      const r = el.getBoundingClientRect(), W = doc.documentElement.clientWidth, H = doc.documentElement.clientHeight;
+      const bw = bar.offsetWidth, bh = bar.offsetHeight, g = 10;
+      let x = r.right - bw + g, y = r.top - bh / 2;
+      if (x + bw > W - 6) x = W - bw - 6;
+      if (x < 6) x = 6;
+      if (y < 6) y = r.top + 8 < H - bh ? Math.max(6, r.top + 8) : r.bottom - bh - 8;
+      if (y + bh > H - 6) y = Math.max(6, r.top - bh - 8);
+      bar.style.left = x + 'px'; bar.style.top = y + 'px';
+    };
+    const pick = node => {
+      clear();
+      el = node; picked = node.dataset.block; el.classList.add('ss-sel');
+      const id = picked, info = SS.blockInfo(id);
+      bar = doc.createElement('div'); bar.className = 'ss-bar';
+      bar.innerHTML = `<button type="button" data-ss="edit" aria-label="Edit ${esc(info.name)}" title="Edit ${esc(info.name)}">${DOTS}</button>${info.fixed ? '' : `<button type="button" data-ss="hide" aria-label="Hide ${esc(info.name)}" title="Hide ${esc(info.name)}">${X}</button>`}`;
+      doc.body.append(bar); place();
+      bar.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-ss]'); if (!b) return;
+        if (b.dataset.ss === 'edit') goToBlock(id);
+        else { const s = SS.current(), blk = s && s.blocks.find(x => x.id === id); if (blk) { blk.on = false; picked = null; commit(true); toast(`${info.name} hidden.`); } }
+      });
+    };
+    doc.addEventListener('click', e => {
+      if (!desk()) return;
+      const node = e.target.closest('[data-block]');
+      if (e.target.closest('.ss-bar')) return;
+      if (e.target.closest('a,button,summary')) e.preventDefault();
+      if (!node) { clear(); return; }
+      if (node === el) { goToBlock(node.dataset.block); return; }
+      pick(node);
+    }, true);
+    doc.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+    frame.contentWindow.addEventListener('scroll', place, { passive: true });
+    frame.contentWindow.addEventListener('resize', place);
+    if (picked && desk()) { const n = doc.querySelector(`[data-block="${picked}"]`); if (n) pick(n); else picked = null; }
+  }
+  function goToBlock(id) {
+    const s = SS.current(); if (!s) return;
+    if (id === 'header' || id === 'call') {
+      const sec = id === 'header' ? 'business' : 'contact';
+      openSecs.add(sec); renderEditor();
+      const d = $(`details.sec[data-sec="${sec}"]`);
+      d?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      $(id === 'header' ? '[data-f="name"]' : '[data-f="phone"]')?.focus({ preventScroll: true });
+      return;
+    }
+    openSecs.add('blocks'); openBlock = id; renderEditor();
+    const btn = $(`[data-act="expand"][data-id="${id}"]`), card = btn?.closest('.block');
+    card?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    card?.classList.add('flash'); setTimeout(() => card?.classList.remove('flash'), 900);
+    (card?.querySelector('.block-body input, .block-body textarea, .block-body select') || btn)?.focus({ preventScroll: true });
   }
 
   /* ---------- top bar ---------- */
