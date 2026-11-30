@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var p=JSON.parse(localStorage.getItem('site-starter:a11y'))||{},d=document.documentElement.dataset;['colors','contrast','text','readable','links','motion'].forEach(function(k){if(/^(on|protan|deutan|tritan|mono|more|standard|115|130|reduce)$/.test(p[k]))d[k]=p[k]})}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('site-starter:a11y'))||{},d=document.documentElement.dataset;['theme','colors','contrast','text','readable','links','motion'].forEach(function(k){if(/^(on|dark|midnight|protan|deutan|tritan|mono|more|standard|115|130|reduce)$/.test(p[k]))d[k]=p[k]})}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Starter: a website for your business in 60 seconds</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 25'><path fill='%23121417' d='M0 0h11v11H0zM14 14h11v11H14z'/><path fill='%23FF5A36' d='M14 0h11v11H14zM0 14h11v11H0z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 25'><path fill='%23121417' d='M0 0h11v11H0zM14 14h11v11H14z'/><path fill='%2334C77B' d='M14 0h11v11H14zM0 14h11v11H0z'/></svg>">
 <meta name="description" content="Pick a look, add your hours and prices, and your shop is on every phone. Free to start.">
 <meta property="og:title" content="Site Starter: a website for your business in 60 seconds">
 <meta property="og:description" content="Pick a look, add your hours and prices, and your shop is on every phone.">
@@ -39,7 +39,7 @@ section.block .sub { font-size: 1.125rem; color: var(--muted); margin: 0 0 8px; 
 .prices .receipt { font-size: .9375rem; filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
 .prices .paper { padding: 28px; }
 .prices .btn { width: 100%; margin-top: 22px; font-family: var(--body); }
-.prices .dark .btn:not(.pri) { border-color: #fff; }
+.prices .dark .btn:not(.pri) { border-color: var(--on-ink); color: var(--on-ink); }
 .big { font: 700 3rem/1.1 var(--mono); letter-spacing: -.04em; margin: 10px 0 14px; }
 .terms-note { font-size: .875rem; color: var(--subtle); margin: 14px 0 0; }
 .trust { display: flex; flex-wrap: wrap; gap: 10px; margin: 96px 0 0; padding: 0; list-style: none; }
@@ -102,9 +102,9 @@ footer a, footer button { display: inline-flex; align-items: center; min-height:
         <a class="btn" href="app.html">Start free</a>
       </div><div class="tear"></div></div>
       <div class="receipt dark"><div class="paper">
-        <div style="display:flex;justify-content:space-between;color:#A7ADBA"><span>PREMIUM</span><span>#0002</span></div>
+        <div style="display:flex;justify-content:space-between;color:color-mix(in srgb,var(--on-ink) 65%,var(--ink))"><span>PREMIUM</span><span>#0002</span></div>
         <div class="dash"></div>
-        <div class="big">$5.00<span style="font:500 1.0625rem var(--body);color:#A7ADBA;letter-spacing:0">/month</span></div>
+        <div class="big">$5.00<span style="font:500 1.0625rem var(--body);color:color-mix(in srgb,var(--on-ink) 65%,var(--ink));letter-spacing:0">/month</span></div>
         <div class="line"><span>unlimited websites</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>reviews, photos, booking, faq</span><span class="dots"></span><span>✓</span></div>
         <div class="line"><span>qr code flyer</span><span class="dots"></span><span>✓</span></div>

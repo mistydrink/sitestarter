@@ -28,7 +28,7 @@ privacy.html        privacy policy
 terms.html          terms (plans, cancelling, real reviews only)
 css/base.css        shared design tokens and components
 css/app.css         editor layout
-css/fonts/          Outfit and Atkinson Hyperlegible, self-hosted, with their licenses (OFL)
+css/fonts/          Figtree and Atkinson Hyperlegible, self-hosted, with their licenses (OFL)
 og.png              1200×630 image for link previews
 js/store.js         data: blocks, themes, presets, saving to localStorage
 js/generator.js     turns a site's data into a safe, standalone HTML page

@@ -2,7 +2,8 @@
   const KEY = 'site-starter:a11y';
   const toggle = [['', 'Off'], ['on', 'On']];
   const SETTINGS = [
-    ['colors', 'Color scheme', 'For every type of color blindness. Hover or use the arrow keys to preview.', [['', 'Standard', 'The usual Site Starter colors', '#FF5A36'], ['protan', 'Blue and gold', 'Red-blind: protanopia, protanomaly', '#0A5FB4'], ['deutan', 'Navy and orange', 'Green-blind: deuteranopia, deuteranomaly', '#F59B00'], ['tritan', 'Crimson and teal', 'Blue-yellow: tritanopia, tritanomaly', '#C4123F'], ['mono', 'Black and white', 'No color: achromatopsia, achromatomaly', '#8A8F99']]],
+    ['theme', 'Theme', '', [['', 'Light'], ['dark', 'Dark'], ['midnight', 'Midnight']]],
+    ['colors', 'Color scheme', 'For every type of color blindness. Hover or use the arrow keys to preview.', [['', 'Standard', 'The usual Site Starter colors', '#34C77B'], ['protan', 'Blue and gold', 'Red-blind: protanopia, protanomaly', '#0A5FB4'], ['deutan', 'Navy and orange', 'Green-blind: deuteranopia, deuteranomaly', '#F59B00'], ['tritan', 'Crimson and teal', 'Blue-yellow: tritanopia, tritanomaly', '#C4123F'], ['mono', 'Black and white', 'No color: achromatopsia, achromatomaly', '#8A8F99']]],
     ['contrast', 'Contrast', 'System follows your device setting.', [['', 'System'], ['standard', 'Standard'], ['more', 'More']]],
     ['text', 'Text size', 'Makes the words on Site Starter bigger.', [['', '100%'], ['115', '115%'], ['130', '130%']]],
     ['readable', 'Readable font', 'Atkinson Hyperlegible with more room between letters, words and lines.', toggle],
@@ -117,7 +118,7 @@
   }
 
   function control([k, , , values]) {
-    const ids = `aria-labelledby="a11y-${k}" aria-describedby="a11y-${k}-help"`;
+    const ids = `aria-labelledby="a11y-${k}"`;
     if (k === 'colors') return `<div class="a11y-colors"><div class="sample" aria-hidden="true"><span class="btn small pri">Button</span><span class="s-good">✓ Saved</span><span class="s-bad">✕ Delete</span><span class="s-link">Link</span></div><div data-menu></div></div>`;
     if (values === toggle) return `<button class="switch" type="button" role="switch" data-k="${k}" ${ids}></button>`;
     return `<div class="seg" role="group" ${ids}>${values.map(([v, label]) => `<button type="button" data-k="${k}" data-v="${v}">${label}</button>`).join('')}</div>`;
@@ -132,13 +133,13 @@
         b.setAttribute(b.matches('.switch') ? 'aria-checked' : 'aria-pressed', on);
       });
     };
-    const d = dialog(`<h2>Accessibility</h2><p>Changes apply right away and stay in this browser. They don't change the websites you make.</p>
-      ${SETTINGS.map(s => `<div class="a11y-row"><div><b id="a11y-${s[0]}">${s[1]}</b><span class="help" id="a11y-${s[0]}-help">${s[2]}</span></div>${control(s)}</div>`).join('')}`,
+    const d = dialog(`<h2>Accessibility</h2>
+      ${SETTINGS.map(s => `<div class="a11y-row"><div><b id="a11y-${s[0]}">${s[1]}</b></div>${control(s)}</div>`).join('')}`,
       [['Reset', () => { reset(); sync(); return false; }], ['Done', null, 'dark']]);
     el = d.el;
     colors = dropdown({
       labelledby: 'a11y-colors', value: prefs.colors || '',
-      options: SETTINGS[0][3].map(([value, label, hint, a]) => ({ value, label, hint, swatch: [a, '#121417'] })),
+      options: SETTINGS.find(x => x[0] === 'colors')[3].map(([value, label, hint, a]) => ({ value, label, hint, swatch: [a, '#121417'] })),
       onSelect: v => { if (v) prefs.colors = v; else delete prefs.colors; save(); apply(); },
       onPreview: v => { const d = document.documentElement.dataset, use = v ?? prefs.colors; if (use) d.colors = use; else delete d.colors; },
     });

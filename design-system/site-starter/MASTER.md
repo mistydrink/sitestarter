@@ -33,8 +33,8 @@ Direction: **Snap-together blocks.** The hero shows a real generated site. Page 
 | `--subtle` | `#5A6070` | `#3D4352` | Captions, the lightest text allowed (6.3:1 on white, 5.5:1 on bg) |
 | `--line` | `#DADDE3` | `#5A6070` | Dividers only |
 | `--line-strong` | `#838999` | `#3D4352` | Control borders (3.5:1 on white, 3.1:1 on bg) |
-| `--accent` | `#FF5A36` | | Coral. **Always with `--ink` text, never white** |
-| `--accent-text` | `#C2410C` | | Coral used as text on white |
+| `--accent` | `#34C77B` | | Green. **Always with `--ink` text, never white** |
+| `--accent-text` | `#157A47` | | Green used as text on white |
 | `--success` | `#12805C` | | Good status |
 | `--danger` | `#B42318` | | Delete, cancel |
 | `--ring` | `#2563EB` | | Focus ring, 3px |
@@ -60,7 +60,7 @@ Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates ope
 
 ## Type
 
-- **Outfit** (700, 800) for headings, **Atkinson Hyperlegible Next** for body, **Atkinson Hyperlegible Mono** for receipts.
+- **Figtree** (700–900) for headings, **Atkinson Hyperlegible Next** for body, **Atkinson Hyperlegible Mono** for receipts.
 - Fonts are self-hosted in `css/fonts/` (OFL licenses beside them).
 - Sizes are in rem (16px = 1rem) so the text size setting scales them. Borders, radii and touch targets stay in px. Inputs are at least 1rem so phones don't zoom in.
 - Generated sites keep their own system fonts and sizes.
@@ -82,7 +82,7 @@ Color lists use the shared dropdown in `js/a11y.js`: a listbox that animates ope
 
 ## Rules
 
-- **One coral button per screen.** In the editor's top bar it's Export site. On the landing page it's "Build mine free": in the hero, then in the sticky nav once the hero button scrolls away.
+- **One green button per screen.** In the editor's top bar it's Export site. On the landing page it's "Build mine free": in the hero, then in the sticky nav once the hero button scrolls away.
 - On exported sites the accent belongs to the call button (hero and pinned bar). Directions and booking are outlined.
 - **Touch targets are at least 44px.** Switches are 52×32, with a 44px tall row around them.
 - **Status always has a shape, glyph or word**, never color alone.
