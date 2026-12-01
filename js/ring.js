@@ -1,9 +1,14 @@
 (function () {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
+  const ZOOM = `<style>html{zoom:${230 / 390}}@media (max-width:200px){html{zoom:${180 / 390}}}</style>`;
+  const zoomed = h => h.replace('</head>', ZOOM + '</head>');
+  const barWidth = () => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:50px;height:50px;overflow:scroll;scrollbar-width:thin'; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; };
+
   function mount(host, { items, value, onChange = () => {}, onPick = () => {}, pickLabel = 'Use this look', label = 'Templates' }) {
     const N = items.length, step = 360 / N;
     host.classList.add('ring');
+    host.style.setProperty('--sb', barWidth() + 'px');
     host.innerHTML = `
       <div class="ring-stage" tabindex="0" role="listbox" aria-label="${label}" aria-roledescription="carousel">
         <div class="ring-spin">${items.map((it, i) => `
@@ -21,7 +26,7 @@
     const pickBtn = host.querySelector('.ring-pick');
     const loaded = new Set();
     let queue = [], busy = false;
-    const pump = () => { const i = queue.shift(); if (i === undefined) { busy = false; return; } busy = true; const f = cards[i].querySelector('iframe'); f.addEventListener('load', () => setTimeout(pump, 60), { once: true }); f.srcdoc = items[i].html; };
+    const pump = () => { const i = queue.shift(); if (i === undefined) { busy = false; return; } busy = true; const f = cards[i].querySelector('iframe'); f.addEventListener('load', () => setTimeout(pump, 60), { once: true }); f.srcdoc = zoomed(items[i].html); };
     const load = i => { if (loaded.has(i)) return; loaded.add(i); queue.push(i); if (!busy) requestAnimationFrame(pump); };
 
     let r = 0;
@@ -34,7 +39,7 @@
     let rot = -Math.max(0, items.findIndex(it => it.key === value)) * step, vel = 0, target = rot, drag = null, raf = 0, last = 0, front = -1;
     const idx = a => ((Math.round(-a / step) % N) + N) % N;
     function draw() {
-      spin.style.transform = `translateZ(${-r}px) rotateX(-5deg) rotateY(${rot.toFixed(2)}deg)`;
+      spin.style.transform = `translateZ(${-r}px) rotateY(${rot.toFixed(2)}deg)`;
       cards.forEach((c, i) => {
         let d = ((i * step + rot) % 360 + 540) % 360 - 180;
         const k = Math.min(1, Math.abs(d) / 90);
@@ -104,7 +109,7 @@
     layout();
     const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
     idle(() => items.forEach((_, i) => load(i)), { timeout: 2500 });
-    return { setHtml: (key, html) => { const i = items.findIndex(it => it.key === key); if (i >= 0) { items[i].html = html; if (loaded.has(i) && !queue.includes(i)) cards[i].querySelector('iframe').srcdoc = html; } }, current: () => items[idx(target)].key };
+    return { setHtml: (key, html) => { const i = items.findIndex(it => it.key === key); if (i >= 0) { items[i].html = html; if (loaded.has(i) && !queue.includes(i)) cards[i].querySelector('iframe').srcdoc = zoomed(html); } }, current: () => items[idx(target)].key };
   }
 
   window.SSRing = { mount };

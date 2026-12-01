@@ -17,10 +17,14 @@
         </div>
       </div>`;
     const p = host.querySelector('.p3'), frame = host.querySelector('iframe'), callEl = host.querySelector('.p3-call');
-    frame.srcdoc = html;
     const screen = host.querySelector('.p3-screen');
-    const fit = () => { const w = screen.clientWidth, h = screen.clientHeight, k = w / 390; frame.style.width = '390px'; frame.style.height = (h / k) + 'px'; frame.style.transform = `scale(${k})`; frame.style.transformOrigin = '0 0'; };
-    fit(); window.addEventListener('resize', fit);
+    let zoom = '';
+    const zoomed = h => h.replace('</head>', `<style id="ss-zoom">${zoom}</style></head>`);
+    const send = () => frame.contentWindow?.postMessage({ ss: 'zoom', css: zoom }, '*');
+    const fit = () => { const k = screen.clientWidth / 390; if (k) { zoom = `html{zoom:${k}}`; send(); } };
+    fit(); new ResizeObserver(fit).observe(screen);
+    frame.addEventListener('load', send);
+    frame.srcdoc = zoomed(html);
 
     let rx = rest[1], ry = rest[0], vx = 0, vy = 0, tx = 0, ty = 0, drag = null, raf = 0, last = 0;
     const clampX = v => Math.max(-38, Math.min(38, v));
@@ -129,7 +133,7 @@
       endBtn.addEventListener('click', hang);
     }
 
-    return { frame, reset, setHtml: h => { frame.srcdoc = h; }, setSkin: k => { try { frame.contentWindow.postMessage({ ss: 'skin', css: k.css, cls: k.cls }, '*'); } catch (e) {} } };
+    return { frame, reset, setHtml: h => { frame.srcdoc = zoomed(h); }, setSkin: k => { try { frame.contentWindow.postMessage({ ss: 'skin', css: k.css, cls: k.cls }, '*'); } catch (e) {} } };
   }
 
   window.SSPhone = { mount };

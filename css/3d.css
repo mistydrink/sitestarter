@@ -41,14 +41,14 @@
 .pc-note { margin: 0; font-size: .6875rem; color: #A7ADBA; }
 .p3-call :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-.ring { --cw: 230px; --ch: 400px; width: 100%; max-width: 100%; overflow: hidden; display: grid; gap: 18px; justify-items: center; }
+.ring { --cw: 230px; --ch: 400px; --k: .5897; width: 100%; max-width: 100%; overflow: hidden; display: grid; gap: 18px; justify-items: center; }
 .ring-stage { position: relative; width: 100%; height: calc(var(--ch) + 60px); perspective: 1600px; perspective-origin: 50% 40%; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; contain: paint; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); border-radius: var(--r-obj); }
 .ring-stage:focus-visible { outline-offset: -3px; }
 .ring-stage.grabbing { cursor: grabbing; }
 .ring-spin { position: relative; width: var(--cw); height: var(--ch); transform-style: preserve-3d; }
 .rc { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; gap: 10px; }
 .rc-screen { position: relative; border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 0 0 6px var(--ink), 0 30px 50px -30px rgba(18,20,23,.6); }
-.rc-screen iframe { position: absolute; top: 0; left: 0; width: 390px; height: 700px; border: 0; transform: scale(.5897); transform-origin: 0 0; pointer-events: none; }
+.rc-screen iframe { position: absolute; top: 0; left: 0; width: calc(var(--cw) + var(--sb, 0px) * (1 - var(--k))); height: calc(var(--cw) * 700 / 390); border: 0; pointer-events: none; }
 .rc-label { display: grid; text-align: center; line-height: 1.25; }
 .rc-label b { font: 400 1.125rem var(--head); }
 .rc-label span { font-size: .8125rem; color: var(--muted); }
@@ -56,8 +56,7 @@
 .ring-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .ring-ctl .btn.small { width: 48px; min-height: 48px; padding: 0; }
 @media (max-width: 600px) {
-  .ring { --cw: 180px; --ch: 320px; }
-  .rc-screen iframe { transform: scale(.4615); }
+  .ring { --cw: 180px; --ch: 320px; --k: .4615; }
   .p3-stage { --pw: 260px; --ph: 540px; --pr: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-avatar::before, .pc-avatar::after { animation: none; } }
