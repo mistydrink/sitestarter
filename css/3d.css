@@ -65,3 +65,4 @@
 
 .p3.flip .p3-front { visibility: hidden; }
 .p3.flip .p3-back { visibility: visible; }
+.p3-stage.p3-touch { touch-action: auto; cursor: default; }

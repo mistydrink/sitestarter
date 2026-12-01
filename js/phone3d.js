@@ -47,7 +47,21 @@
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
+    const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+    if (touch) {
+      host.classList.add('p3-touch');
+      let t0 = 0, sway = 0;
+      const swayTick = t => {
+        if (!t0) t0 = t;
+        const k = (t - t0) / 1000;
+        if (!reduce()) { ry = rest[0] + Math.sin(k * 0.55) * 12; rx = rest[1] + Math.sin(k * 0.37 + 1) * 4; apply(); }
+        sway = requestAnimationFrame(swayTick);
+      };
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { if (!sway) sway = requestAnimationFrame(swayTick); } else { cancelAnimationFrame(sway); sway = 0; } });
+      io.observe(host);
+    }
     host.addEventListener('pointerdown', e => {
+      if (touch) return;
       if (e.button !== 0 || e.target.closest('.p3-call')) return;
       drag = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
       vx = vy = 0; host.setPointerCapture(e.pointerId); host.classList.add('grabbing'); kick();
